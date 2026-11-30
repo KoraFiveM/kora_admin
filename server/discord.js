@@ -11,7 +11,7 @@ function requestJson(url, { method, headers, body, timeoutMs = 10000 }) {
         const transport = endpoint.protocol === 'https:' ? https : http;
         if (!['https:', 'http:'].includes(endpoint.protocol)) return reject(new Error('Unsupported protocol'));
         const req = transport.request(endpoint, { method, headers: {
-            'User-Agent': 'DiscordBot (https://github.com/qbcore2, 1.0)', ...headers,
+            'User-Agent': 'DiscordBot (https://github.com/KoraFiveM, 1.0)', ...headers,
         } }, res => {
             let text = '', size = 0;
             res.setEncoding('utf8');
