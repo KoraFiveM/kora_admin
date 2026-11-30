@@ -94,4 +94,4 @@ All `discord.*` settings and `permissions.mode` are server-scoped and live. See 
 
 ## Tests
 
-`test/run.sh` runs the Lua smoke tests and `node --test test/discord.test.js` (Node 18+) for the transport. Live Discord registration, HTTPS delivery and a real txAdmin restart are not covered by these tests.
+`.workspace/test/run.sh` runs the Lua smoke tests and `node --test .workspace/test/discord.test.js` (Node 18+) for the transport. Live Discord registration, HTTPS delivery and a real txAdmin restart are not covered by these tests.

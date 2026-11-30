@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const http = require('node:http');
-const { verifyInteraction, createHttpHandler, restartTxAdmin } = require('../server/discord');
+const { verifyInteraction, createHttpHandler, restartTxAdmin } = require('../../server/discord');
 
 const { publicKey, privateKey } = crypto.generateKeyPairSync('ed25519');
 const key = publicKey.export({ format: 'der', type: 'spki' }).subarray(-32).toString('hex');

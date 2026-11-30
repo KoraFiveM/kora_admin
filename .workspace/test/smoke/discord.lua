@@ -1,4 +1,4 @@
-local testLang = dofile('test/support/lang.lua')
+local testLang = dofile('.workspace/test/support/lang.lua')
 local passed = 0
 local function test(name, fn)
     fn()
