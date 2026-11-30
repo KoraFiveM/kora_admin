@@ -132,7 +132,7 @@ from this resource. `discordSettings` exposes non-secret transport settings.
 `canEditConfig(source)` lets kora_lib's native appshell honor Discord owners and
 role-only policy while retaining the compatible ACE editor path.
 
-Run `test/run.sh` for Lua and transport checks (standalone JavaScript tests use
+Run `.workspace/test/run.sh` for Lua and transport checks (standalone JavaScript tests use
 Node 18+). Live Discord registration, HTTPS delivery and a real txAdmin
 restart require deployment credentials and are not exercised by these tests.
 

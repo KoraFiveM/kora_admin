@@ -13,15 +13,15 @@ suites=0
 for file in "$dir"/smoke/*.lua; do
     echo "== $(basename "$file" .lua) =="
     suites=$((suites + 1))
-    if ! ( cd "$dir/.." && "$lua_bin" "$file" ); then status=1; fi
+    if ! ( cd "$dir/../.." && "$lua_bin" "$file" ); then status=1; fi
     echo
 done
 
 echo "== discord transport =="
-if ! ( cd "$dir/.." && node --test test/discord.test.js ); then status=1; fi
+if ! ( cd "$dir/../.." && node --test .workspace/test/discord.test.js ); then status=1; fi
 
 echo "== no raw print =="
-if ! ( cd "$dir/.." && "$lua_bin" test/no_raw_print.lua ); then status=1; fi
+if ! ( cd "$dir/../.." && "$lua_bin" .workspace/test/no_raw_print.lua ); then status=1; fi
 
 echo "-- ran $suites suite(s) --"
 exit "$status"

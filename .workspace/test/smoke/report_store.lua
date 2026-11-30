@@ -1,4 +1,4 @@
-local testLang = dofile('test/support/lang.lua')
+local testLang = dofile('.workspace/test/support/lang.lua')
 local passed, failed = 0, 0
 local function test(name, fn)
     local ok, err = pcall(fn)

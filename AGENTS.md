@@ -1,6 +1,6 @@
 # kora_admin agent guide
 
-kora_admin is a command-driven admin menu for the Kora FiveM framework: every privileged action is a kora_lib chat command, and the `/admin` NUI, Discord slash command and other resources all run those same command handlers. Layout: `config.lua` (shared config) and `server/config.lua` (server-only Discord settings); `server/` holds permissions, target resolution, audit log, reports, ban enforcement, schema/migration, menu callbacks, the Discord integration (`discord.lua`, `discord.js`) and one file per command group in `server/commands/`; `client/` holds the AppShell menu, relays, teleport, noclip, spectate, entity picker, report chat and the Medal bridge (`web/`); smoke tests live in `test/` and QA scenarios in `tests/`.
+kora_admin is a command-driven admin menu for the Kora FiveM framework: every privileged action is a kora_lib chat command, and the `/admin` NUI, Discord slash command and other resources all run those same command handlers. Layout: `config.lua` (shared config) and `server/config.lua` (server-only Discord settings); `server/` holds permissions, target resolution, audit log, reports, ban enforcement, schema/migration, menu callbacks, the Discord integration (`discord.lua`, `discord.js`) and one file per command group in `server/commands/`; `client/` holds the AppShell menu, relays, teleport, noclip, spectate, entity picker, report chat and the Medal bridge (`web/`); smoke tests live in `.workspace/test/` and QA scenarios in `tests/`.
 
 ## Documentation
 
@@ -14,7 +14,7 @@ Docs rules: plain Markdown with `title`/`sidebar_position` front matter (no `id`
 
 ## Shared contribution standards
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before editing. Humans and agents follow
+Read [CONTRIBUTING.md](.github/CONTRIBUTING.md) before editing. Humans and agents follow
 the same Kora standards and self-contained local Lua checks. Preserve the domain
 constraints above and in module guides; record policy conflicts explicitly.
 
