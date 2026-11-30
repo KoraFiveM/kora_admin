@@ -22,7 +22,7 @@ local ENTITY_KINDS = {
 local ENTITY_RAY_FLAGS = 26
 
 local function notify(kind, message)
-    Kora.notify.send({ title = Kora.lang('title.entity_picker'), type = kind, message = message })
+    Kora.bridge.sendNotify({ title = Kora.lang('title.entity_picker'), type = kind, message = message })
 end
 
 local function entityKind(entity)
@@ -119,7 +119,7 @@ local function updateHud(snapshot)
     state.text = text
     state.nextHudAt = GetGameTimer() + 100
     if state.hud then
-        Kora.textui.update(state.hud, text, { key = Config.entityPicker.copyKey, icon = 'copy', position = 'right-center' })
+        Kora.bridge.updateText(state.hud, text, { key = Config.entityPicker.copyKey, icon = 'copy', position = 'right-center' })
     end
 end
 
@@ -131,7 +131,7 @@ local function stopPicker(message)
     state.text = nil
     state.nextHudAt = 0
     state.menuOpen = false
-    if state.hud then Kora.textui.hide(state.hud) end
+    if state.hud then Kora.bridge.hideText(state.hud) end
     state.hud = nil
     if message then notify('info', message) end
 end
@@ -150,7 +150,7 @@ local function openCopyDialog(modelName)
     CreateThread(function()
         pcall(Kora.nui.openInputDialog, {
             { id = 'model', label = Kora.lang('ui.model_name_label'), type = 'text', default = modelName, copyButton = { label = Kora.lang('ui.copy_text') } },
-        }, 'Entity picker', 'Select the name and press Ctrl+C, then close this dialog.')
+        }, Kora.lang('title.entity_picker'), Kora.lang('ui.entity_picker_copy_hint'))
         state.manualCopyOpen = false
     end)
 end
@@ -194,7 +194,7 @@ local function startPicker()
     end
 
     state.active = true
-    state.hud = Kora.textui.show(hudText(nil), {
+    state.hud = Kora.bridge.drawText(hudText(nil), {
         key = Config.entityPicker.copyKey,
         icon = 'copy',
         position = 'right-center',
@@ -220,7 +220,7 @@ local function startPicker()
                 if not state.menuOpen then updateHud(snapshot) end
             end)
             if not ok then
-                print(('[kora_admin] entity picker raycast failed: %s'):format(tostring(err)))
+                Kora.logging.error('entity_picker.raycast_failed', 'Entity picker raycast failed', { error = tostring(err) })
                 Wait(1000)
             end
             Wait(0)
@@ -252,7 +252,7 @@ Kora.keybind.add({
     description = Kora.lang('ui.entity_picker_close'),
     defaultMapper = 'keyboard',
     defaultKey = Config.entityPicker.closeKey,
-    onPressed = function() stopPicker('Entity picker closed') end,
+    onPressed = function() stopPicker(Kora.lang('ui.entity_picker_closed')) end,
 })
 
 RegisterNetEvent('kora_admin:client:startEntityPicker', startPicker)

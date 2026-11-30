@@ -4,7 +4,7 @@ lua54 'yes'
 
 name 'kora_admin'
 author 'Kora'
-version '0.2.1'
+version '1.0.0'
 description 'Command-driven admin menu -- every action is a command, the NUI just calls ExecuteCommand'
 
 dependency 'kora_lib'
@@ -64,6 +64,7 @@ server_scripts {
     'server/commands/privileged.lua',
     'server/commands/self.lua',
     'server/discord.lua',
+    '@kora_lib/modules/logging/adapters/server.js',
     'server/discord.js'
 }
 
@@ -71,6 +72,7 @@ server_scripts {
 -- table); menu.lua last since it references everything above.
 client_scripts {
     'client/core.lua',
+    '@kora_lib/modules/logging/nui.lua',
     'client/medal.lua',
     'client/development.lua',
     'client/entity_picker.lua',
@@ -84,3 +86,5 @@ client_scripts {
 
 -- kora_qa: Gherkin test scenarios (converted legacy tests), see [kora]/kora_qa/README.md
 qa_feature 'tests/*.feature'
+
+server_script 'kora_versioncheck.lua'
