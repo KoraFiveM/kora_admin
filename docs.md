@@ -415,7 +415,7 @@ lives in `server/config.lua`, is server-only, and remains hidden from clients.
 
 Resources choose `shared`, `client`, or `server` scope and explicitly opt in
 to live application through kora_lib. Most settings are saved for the next
-resource restart. Refer to [kora_lib’s configuration guide](https://korafivem.github.io/kora_lib/modules/config/docs.html)
+resource restart. Refer to [kora_lib’s configuration guide](https://github.com/KoraFiveM/kora_lib/blob/main/modules/config/docs.md)
 for field types, validation, local overrides, migration, scopes, and safe
 live handlers.
 
