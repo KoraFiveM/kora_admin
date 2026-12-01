@@ -1,6 +1,6 @@
 # kora_admin
 
-A comprehensive admin menu for this server's kora_core/kora_lib framework. There is
+An admin menu for this server's kora_core/kora_lib framework. There is
 exactly one entry point for every privileged action: a chat command. The NUI
 menu (`/admin`) is not a parallel code path -- after collecting a target and
 some parameters, it builds the exact command string a human would type and
