@@ -16,7 +16,7 @@
       "client/teleport.lua"
     ],
     "server": [
-      "kora_versioncheck.lua",
+      "server/kora_versioncheck.lua",
       "server/audit.lua",
       "server/ban_enforcement.lua",
       "server/command_registry.lua",
