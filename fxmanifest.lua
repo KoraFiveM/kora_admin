@@ -84,7 +84,4 @@ client_scripts {
     'client/menu.lua'
 }
 
--- kora_qa: Gherkin test scenarios (converted legacy tests), see [kora]/kora_qa/README.md
-qa_feature '.workspace/qa/*.feature'
-
 server_script 'server/kora_versioncheck.lua'
