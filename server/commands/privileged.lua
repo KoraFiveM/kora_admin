@@ -51,7 +51,7 @@ Admin.addCommand('revokepermission', "Revoke a player's permission level (runtim
         -- No removePermission counterpart exists in kora_core/modules/permissions
         -- -- this mirrors exports.kora_core:addPermission's own identifier
         -- formatting by hand (candidate to upstream into kora_core itself later,
-        -- see docs.md). Config.permissions.principalIdentifier must be kept in
+        -- see .workspace/notes/docs.md). Config.permissions.principalIdentifier must be kept in
         -- sync with kora_core's own Config.identity.primaryIdentifier.
         local license = exports.kora_core:primary(targetSrc)
         if not license then return Admin.respond(source, false, Kora.lang('error.could_not_resolve_target_identifier')) end

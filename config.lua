@@ -29,7 +29,7 @@ Config.permissions = {
     -- 'license', not readable from this resource's VM). exports.kora_core's own
     -- addPermission reads kora_core's copy directly when GRANTING; kora_admin's
     -- /revokepermission has to mirror the same identifier kind by hand since
-    -- there is no removePermission export to delegate to (see docs.md).
+    -- there is no removePermission export to delegate to (see .workspace/notes/docs.md).
     principalIdentifier = 'license',
     -- Temporary access exists only in kora_admin memory: it survives reconnects
     -- during the timer but is intentionally cleared by a kora_admin/server
