@@ -21,7 +21,7 @@ A command-driven admin menu for the Kora framework. Every privileged action is a
 - Developer tools (entity picker, placement/zone creators), optional Medal clips and signed Discord slash-command administration.
 - Durable audit log in the `admin_logs` table (`/adminlog`).
 
-Full documentation: [docs/](docs/index.md).
+Full documentation: [.workspace/docs/](.workspace/docs/index.md).
 
 ## Requirements
 
@@ -31,15 +31,15 @@ Full documentation: [docs/](docs/index.md).
 
 1. Install with the [Kora installer](https://github.com/KoraFiveM/kora-installer) or the [txAdmin recipe](https://github.com/KoraFiveM/txAdminRecipe) (the normal path), or copy this folder into your `resources` directory.
 2. Start the requirements first (`kora_lib`, `kora_sql`, `kora_core`, `kora_vehiclekeys`), then `ensure kora_admin`.
-3. Grant admin ACEs as described in [docs/installation.md](docs/installation.md).
+3. Grant admin ACEs as described in [.workspace/docs/installation.md](.workspace/docs/installation.md).
 
 ## Configuration
 
-`config.lua` and `server/config.lua`; every option is listed in [docs/configuration.md](docs/configuration.md). Debug output is off by default.
+`config.lua` and `server/config.lua`; every option is listed in [.workspace/docs/configuration.md](.workspace/docs/configuration.md). Debug output is off by default.
 
 ## Commands
 
-See [docs/commands.md](docs/commands.md) for every command with arguments, tiers and audit names.
+See [.workspace/docs/commands.md](.workspace/docs/commands.md) for every command with arguments, tiers and audit names.
 
 ## Licence
 

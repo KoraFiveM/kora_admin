@@ -11,7 +11,7 @@ AddEventHandler('playerConnecting', function(_name, _setKickReason, deferrals)
 
     local ids = exports.kora_core:getIdentifiers(src)
     -- ip matching is inherently less reliable this early in the handshake than
-    -- license/discord (see docs.md); still included since a repeat offender's
+    -- license/discord (see .workspace/notes/docs.md); still included since a repeat offender's
     -- IP is still worth catching even if occasionally missed here.
     local ban = Kora.sql.single(
         'SELECT `id`, `reason`, `expire` FROM `bans` '
