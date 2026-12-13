@@ -3,8 +3,10 @@ Admin.commands = {}
 Admin.commandContexts = {}
 
 local ACCESS_COMMANDS = {
-    setpermission = true, revokepermission = true,
-    granttempaccess = true, revoketempaccess = true,
+    setpermission = true,
+    revokepermission = true,
+    granttempaccess = true,
+    revoketempaccess = true,
 }
 
 function Admin.accessCommandAllowed(name)
@@ -20,15 +22,20 @@ function Admin.addCommand(name, help, args, argsRequired, handler, options)
     end
     Kora.commands.add(name, help, args, argsRequired, run, options)
     Admin.commands[name] = {
-        help = help, args = args, argsRequired = argsRequired,
-        handler = run, permission = options and options.permission or 'user',
+        help = help,
+        args = args,
+        argsRequired = argsRequired,
+        handler = run,
+        permission = options and options.permission or 'user',
     }
 end
 
 -- Coroutine-local: SQL/HTTP calls may yield while another admin is working.
 function Admin.commandContext(src)
     local context = Admin.commandContexts[coroutine.running()]
-    if context and context.source == src then return context end
+    if context and context.source == src then
+        return context
+    end
 end
 
 function Admin.actorIdentity(src)
@@ -38,6 +45,8 @@ function Admin.actorIdentity(src)
         -- identified by name and the Discord request audit details.
         return src ~= 0 and exports.kora_core:primary(src) or nil, context.name
     end
-    if src == 0 then return nil, 'console' end
+    if src == 0 then
+        return nil, 'console'
+    end
     return exports.kora_core:primary(src), GetPlayerName(src) or ('unknown(%d)'):format(src)
 end

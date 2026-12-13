@@ -2,7 +2,6 @@
 -- manual movement) and translates the ped (or its vehicle) each frame along the
 -- direction the player is looking. Native movement controls are blocked while
 -- it runs so only Config.noclip.adMode decides what A and D do.
---
 -- Yaw is owned here, not read back from the gameplay camera: horizontal mouse
 -- look (control 1) is blocked and applied to `yaw`, the mover is turned to it
 -- and the follow camera is pinned straight behind (relative heading 0) every
@@ -25,17 +24,32 @@ local yaw = 0.0 -- heading in degrees the mover faces and the camera sits behind
 local pitch = 0.0 -- view pitch in degrees (positive = looking up), clamped to maxPitch
 local maxPitch = 89.0
 
-local function toRadians(deg) return deg * math.pi / 180.0 end
+local function toRadians(deg)
+    return deg * math.pi / 180.0
+end
 
 -- Native controls that would otherwise act on the frozen ped/vehicle. Letting
 -- A/D (34/35, axis 30) through is what made the character yaw on the spot and
 -- drag the follow camera round while noclip also tried to strafe.
 local blockedControls = {
-    1, 2,                   -- horizontal/vertical look: applied to `yaw`/`pitch` instead
-    30, 31, 32, 33, 34, 35, -- on-foot move axes and W/A/S/D
-    21, 22, 36,             -- sprint, jump, stealth (Shift/Space/Ctrl are noclip speed + height)
-    59, 60, 63, 64,         -- vehicle steer axes and A/D
-    71, 72, 76,             -- vehicle accelerate, brake, handbrake
+    1,
+    2, -- horizontal/vertical look: applied to `yaw`/`pitch` instead
+    30,
+    31,
+    32,
+    33,
+    34,
+    35, -- on-foot move axes and W/A/S/D
+    21,
+    22,
+    36, -- sprint, jump, stealth (Shift/Space/Ctrl are noclip speed + height)
+    59,
+    60,
+    63,
+    64, -- vehicle steer axes and A/D
+    71,
+    72,
+    76, -- vehicle accelerate, brake, handbrake
 }
 
 -- 'strafe': A/D slide sideways relative to the camera. 'turn': A/D yaw the view.
@@ -50,13 +64,19 @@ local function hold(entity, on)
 end
 
 local function holdVehicle(veh)
-    if frozenVehicle and frozenVehicle ~= veh and DoesEntityExist(frozenVehicle) then hold(frozenVehicle, false) end
+    if frozenVehicle and frozenVehicle ~= veh and DoesEntityExist(frozenVehicle) then
+        hold(frozenVehicle, false)
+    end
     frozenVehicle = veh
-    if veh and DoesEntityExist(veh) then hold(veh, true) end
+    if veh and DoesEntityExist(veh) then
+        hold(veh, true)
+    end
 end
 
 local function tick()
-    for i = 1, #blockedControls do DisableControlAction(0, blockedControls[i], true) end
+    for i = 1, #blockedControls do
+        DisableControlAction(0, blockedControls[i], true)
+    end
 
     -- In a vehicle the car is what moves; the occupant is carried with it.
     local mover = vehicle or ped
@@ -78,25 +98,49 @@ local function tick()
     end
     yaw = yaw % 360.0
     -- Mouse/right-stick down is a positive normal; looking up raises the pitch.
-    pitch = math.max(-maxPitch, math.min(maxPitch, pitch - GetDisabledControlNormal(0, 2) * (Config.noclip.lookSpeed or 8.0)))
+    pitch = math.max(
+        -maxPitch,
+        math.min(maxPitch, pitch - GetDisabledControlNormal(0, 2) * (Config.noclip.lookSpeed or 8.0))
+    )
 
     local headingRad, pitchRad = toRadians(yaw), toRadians(pitch)
-    local forwardX, forwardY, forwardZ = -math.sin(headingRad) * math.cos(pitchRad), math.cos(headingRad) * math.cos(pitchRad), math.sin(pitchRad)
+    local forwardX, forwardY, forwardZ =
+        -math.sin(headingRad) * math.cos(pitchRad), math.cos(headingRad) * math.cos(pitchRad), math.sin(pitchRad)
     local rightX, rightY = math.cos(headingRad), math.sin(headingRad)
 
     local dx, dy, dz = 0.0, 0.0, 0.0
-    if IsDisabledControlPressed(0, 32) then dx, dy, dz = dx + forwardX, dy + forwardY, dz + forwardZ end -- W
-    if IsDisabledControlPressed(0, 33) then dx, dy, dz = dx - forwardX, dy - forwardY, dz - forwardZ end -- S
+    if IsDisabledControlPressed(0, 32) then
+        dx, dy, dz = dx + forwardX, dy + forwardY, dz + forwardZ
+    end -- W
+    if IsDisabledControlPressed(0, 33) then
+        dx, dy, dz = dx - forwardX, dy - forwardY, dz - forwardZ
+    end -- S
     if adMode() == 'strafe' then
-        if left then dx, dy = dx - rightX, dy - rightY end  -- A
-        if right then dx, dy = dx + rightX, dy + rightY end -- D
+        if left then
+            dx, dy = dx - rightX, dy - rightY
+        end -- A
+        if right then
+            dx, dy = dx + rightX, dy + rightY
+        end -- D
     end
-    if IsDisabledControlPressed(0, 22) then dz = dz + 1.0 end -- space = up
-    if IsDisabledControlPressed(0, 36) then dz = dz - 1.0 end -- ctrl = down
+    if IsDisabledControlPressed(0, 22) then
+        dz = dz + 1.0
+    end -- space = up
+    if IsDisabledControlPressed(0, 36) then
+        dz = dz - 1.0
+    end -- ctrl = down
 
     local mag = math.sqrt(dx * dx + dy * dy + dz * dz)
     if mag > 0.0 then
-        SetEntityCoordsNoOffset(mover, coords.x + (dx / mag) * speed, coords.y + (dy / mag) * speed, coords.z + (dz / mag) * speed, false, false, false)
+        SetEntityCoordsNoOffset(
+            mover,
+            coords.x + (dx / mag) * speed,
+            coords.y + (dy / mag) * speed,
+            coords.z + (dz / mag) * speed,
+            false,
+            false,
+            false
+        )
     end
     SetEntityHeading(mover, yaw)
     SetGameplayCamRelativeHeading(0.0)
@@ -111,7 +155,7 @@ local function enable()
     holdVehicle(vehicle)
     local camRot = GetGameplayCamRot(2)
     yaw = camRot.z -- start facing wherever the camera already looks
-    pitch = 0.0    -- and level, so W/S start out horizontal
+    pitch = 0.0 -- and level, so W/S start out horizontal
     FreezeEntityPosition(ped, true)
     SetEntityCollision(ped, false, false)
     SetEntityInvincible(ped, true)
@@ -137,17 +181,29 @@ local function disable()
     Kora.nui.send('noclip:hud', nil)
 end
 
-Kora.cache.onChange('ped', function(new) ped = new end)
+Kora.cache.onChange('ped', function(new)
+    ped = new
+end)
 Kora.cache.onChange('vehicle', function(new)
     vehicle = new
-    if active then holdVehicle(new) end
+    if active then
+        holdVehicle(new)
+    end
 end)
 
 RegisterNetEvent('kora_admin:client:noclip', function()
-    if active then disable() else enable() end
-    if Admin.refreshAppActionStates then Admin.refreshAppActionStates() end
+    if active then
+        disable()
+    else
+        enable()
+    end
+    if Admin.refreshAppActionStates then
+        Admin.refreshAppActionStates()
+    end
 end)
 
 AddEventHandler('onResourceStop', function(resourceName)
-    if resourceName == GetCurrentResourceName() and active then disable() end
+    if resourceName == GetCurrentResourceName() and active then
+        disable()
+    end
 end)

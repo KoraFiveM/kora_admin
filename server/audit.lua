@@ -13,12 +13,14 @@ function Admin.log(actorSrc, action, target, details)
 
     Kora.sql.insert(
         'INSERT INTO `admin_logs` (`action`,`actor_license`,`actor_name`,`target_citizenid`,`target_license`,`target_name`,`details`) '
-        .. 'VALUES (?,?,?,?,?,?,?)',
+            .. 'VALUES (?,?,?,?,?,?,?)',
         {
             -- A console action has no actor license, and most actions have no
             -- target or details. Each of those is a real NULL column, not an
             -- absent parameter -- binding nil would hole or truncate the array.
-            action, actorLicense or Kora.sql.NULL, actorName,
+            action,
+            actorLicense or Kora.sql.NULL,
+            actorName,
             (target and target.citizenid) or Kora.sql.NULL,
             (target and target.license) or Kora.sql.NULL,
             (target and target.name) or Kora.sql.NULL,
@@ -59,7 +61,9 @@ function Admin.queryLogs(filters)
     local offset = (page - 1) * pageSize
 
     local sql = 'SELECT *, UNIX_TIMESTAMP(`created_at`) AS `created_epoch` FROM `admin_logs`'
-    if #where > 0 then sql = sql .. ' WHERE ' .. table.concat(where, ' AND ') end
+    if #where > 0 then
+        sql = sql .. ' WHERE ' .. table.concat(where, ' AND ')
+    end
     sql = sql .. ' ORDER BY `created_at` DESC LIMIT ? OFFSET ?'
     params[#params + 1] = pageSize
     params[#params + 1] = offset

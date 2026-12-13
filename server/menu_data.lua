@@ -18,11 +18,17 @@ local function roleRecords(kind)
         local entries = {}
         for key, grade in pairs(type(role.grades) == 'table' and role.grades or {}) do
             local level = tonumber(key)
-            if level and type(grade) == 'table' then entries[#entries + 1] = { level = level, name = grade.name } end
+            if level and type(grade) == 'table' then
+                entries[#entries + 1] = { level = level, name = grade.name }
+            end
         end
-        table.sort(entries, function(a, b) return a.level < b.level end)
+        table.sort(entries, function(a, b)
+            return a.level < b.level
+        end)
         local grades = {}
-        for index, entry in ipairs(entries) do grades[index] = { name = entry.name or tostring(index) } end
+        for index, entry in ipairs(entries) do
+            grades[index] = { name = entry.name or tostring(index) }
+        end
         out[#out + 1] = { name = role.name, label = role.label or role.name, grades = grades }
     end
     return out
@@ -30,13 +36,17 @@ end
 
 Kora.callback.register('kora_admin:menuRoles', function(src)
     local ok, err = allowed(src, 'admin')
-    if not ok then return nil, err end
+    if not ok then
+        return nil, err
+    end
     return { jobs = roleRecords('jobs'), gangs = roleRecords('gangs') }
 end)
 
 Kora.callback.register('kora_admin:menuPlayers', function(src)
     local ok, err = allowed(src, 'support')
-    if not ok then return nil, err end
+    if not ok then
+        return nil, err
+    end
 
     local players = {}
     for _, playerSrc in ipairs(exports.kora_core:getPlayers()) do
@@ -49,7 +59,9 @@ Kora.callback.register('kora_admin:menuPlayers', function(src)
         }
     end
 
-    table.sort(players, function(a, b) return tonumber(a.id) < tonumber(b.id) end)
+    table.sort(players, function(a, b)
+        return tonumber(a.id) < tonumber(b.id)
+    end)
     return players
 end)
 
@@ -57,7 +69,9 @@ end)
 -- checkout (or with missing/inaccessible metadata) remain visible without a ref.
 local function readLine(path)
     local file = io.open(path, 'r')
-    if not file then return nil end
+    if not file then
+        return nil
+    end
     local ok, line = pcall(file.read, file, '*l')
     file:close()
     return ok and line or nil
@@ -68,38 +82,54 @@ local function gitDirectory(resourcePath)
     local marker = readLine(dotGit)
     if marker and marker:match('^gitdir:%s*(.+)$') then
         local directory = marker:match('^gitdir:%s*(.+)$')
-        if directory:sub(1, 1) ~= '/' then directory = resourcePath .. '/' .. directory end
+        if directory:sub(1, 1) ~= '/' then
+            directory = resourcePath .. '/' .. directory
+        end
         return directory
     end
-    if readLine(dotGit .. '/HEAD') then return dotGit end
+    if readLine(dotGit .. '/HEAD') then
+        return dotGit
+    end
 end
 
 local function githubRepository(directory)
     local file = io.open(directory .. '/config', 'r')
-    if not file then return nil end
+    if not file then
+        return nil
+    end
     local inOrigin, url = false, nil
     for line in file:lines() do
         if line:match('^%s*%[') then
             inOrigin = line:match('^%s*%[remote%s+"origin"%]%s*$') ~= nil
         elseif inOrigin then
             url = line:match('^%s*url%s*=%s*(%S+)%s*$')
-            if url then break end
+            if url then
+                break
+            end
         end
     end
     file:close()
-    if not url then return nil end
+    if not url then
+        return nil
+    end
     local repository = url:match('^https?://github%.com/([%w_.%-]+/[%w_.%-]+)$')
         or url:match('^git@github%.com:([%w_.%-]+/[%w_.%-]+)$')
         or url:match('^ssh://git@github%.com/([%w_.%-]+/[%w_.%-]+)$')
-    if repository then return repository:gsub('%.git$', '') end
+    if repository then
+        return repository:gsub('%.git$', '')
+    end
 end
 
 local function gitCommit(resourcePath)
     local directory = gitDirectory(resourcePath)
-    if not directory then return nil end
+    if not directory then
+        return nil
+    end
 
     local head = readLine(directory .. '/HEAD')
-    if not head then return nil end
+    if not head then
+        return nil
+    end
     local ref = head:match('^ref:%s*(.+)$')
     local branch = ref and ref:match('^refs/heads/(.+)$') or nil
     local commit
@@ -112,24 +142,33 @@ local function gitCommit(resourcePath)
             if packed then
                 for line in packed:lines() do
                     local hash, packedRef = line:match('^([%da-fA-F]+)%s+(.+)$')
-                    if packedRef == ref then commit = hash; break end
+                    if packedRef == ref then
+                        commit = hash
+                        break
+                    end
                 end
                 packed:close()
             end
         end
     end
-    if not commit or not commit:match('^[%da-fA-F]+$') then return nil end
+    if not commit or not commit:match('^[%da-fA-F]+$') then
+        return nil
+    end
 
     local message
     local reflogs = {}
-    if ref then reflogs[#reflogs + 1] = directory .. '/logs/' .. ref end
+    if ref then
+        reflogs[#reflogs + 1] = directory .. '/logs/' .. ref
+    end
     reflogs[#reflogs + 1] = directory .. '/logs/HEAD'
     for _, path in ipairs(reflogs) do
         local file = io.open(path, 'r')
         if file then
             local last
             local readOk = pcall(function()
-                for line in file:lines() do last = line end
+                for line in file:lines() do
+                    last = line
+                end
             end)
             file:close()
             if readOk and last then
@@ -143,14 +182,19 @@ local function gitCommit(resourcePath)
     end
     local repository = githubRepository(directory)
     return {
-        ref = commit:sub(1, 12), fullCommit = commit, branch = branch, message = message,
+        ref = commit:sub(1, 12),
+        fullCommit = commit,
+        branch = branch,
+        message = message,
         url = repository and ('https://github.com/%s/commit/%s'):format(repository, commit) or nil,
     }
 end
 
 Kora.callback.register('kora_admin:menuResources', function(src)
     local ok, err = allowed(src, 'admin')
-    if not ok then return nil, err end
+    if not ok then
+        return nil, err
+    end
 
     local rows = {}
     for index = 0, GetNumResources() - 1 do
@@ -169,7 +213,9 @@ Kora.callback.register('kora_admin:menuResources', function(src)
             }
         end
     end
-    table.sort(rows, function(a, b) return a.name:lower() < b.name:lower() end)
+    table.sort(rows, function(a, b)
+        return a.name:lower() < b.name:lower()
+    end)
     return rows
 end)
 
@@ -178,10 +224,14 @@ end)
 -- identifiers remain admin-only.
 Kora.callback.register('kora_admin:menuPlayerProfile', function(src, target)
     local ok, err = allowed(src, 'support')
-    if not ok then return nil, err end
+    if not ok then
+        return nil, err
+    end
 
     local targetSrc, data, targetErr = Admin.resolveTarget(src, tostring(target or ''))
-    if not targetSrc then return nil, targetErr end
+    if not targetSrc then
+        return nil, targetErr
+    end
     local metadata = data.metadata or {}
     local job, gang = data.job or {}, data.gang or {}
     local moneyParts = {}
@@ -194,8 +244,14 @@ Kora.callback.register('kora_admin:menuPlayerProfile', function(src, target)
         id = tostring(targetSrc),
         name = data.name or GetPlayerName(targetSrc) or ('unknown(%d)'):format(targetSrc),
         citizenid = data.citizenid or 'Unknown',
-        job = ('%s (%s)'):format(job.label or job.name or 'Unknown', job.grade and (job.grade.name or job.grade.level) or 'No grade'),
-        gang = ('%s (%s)'):format(gang.label or gang.name or 'None', gang.grade and (gang.grade.name or gang.grade.level) or 'No grade'),
+        job = ('%s (%s)'):format(
+            job.label or job.name or 'Unknown',
+            job.grade and (job.grade.name or job.grade.level) or 'No grade'
+        ),
+        gang = ('%s (%s)'):format(
+            gang.label or gang.name or 'None',
+            gang.grade and (gang.grade.name or gang.grade.level) or 'No grade'
+        ),
         money = #moneyParts > 0 and table.concat(moneyParts, ', ') or 'None',
         ping = GetPlayerPing(targetSrc),
         health = GetEntityHealth(GetPlayerPed(targetSrc)),
@@ -223,7 +279,9 @@ end)
 
 Kora.callback.register('kora_admin:menuAuditLog', function(src, filters)
     local ok, err = allowed(src, 'admin')
-    if not ok then return nil, err end
+    if not ok then
+        return nil, err
+    end
 
     -- The client may choose filters for convenience, but queryLogs still
     -- parameterises all values and permission is decided here, on the server.
@@ -243,7 +301,9 @@ end)
 
 Kora.callback.register('kora_admin:menuReports', function(src, filters)
     local ok, err = allowed(src, Config.reports.staffLevel)
-    if not ok then return nil, err end
+    if not ok then
+        return nil, err
+    end
 
     filters = type(filters) == 'table' and filters or {}
     local chat = Admin.reportChat()
@@ -257,7 +317,9 @@ Kora.callback.register('kora_admin:menuReports', function(src, filters)
     })
     -- Listing the reports is how an offline-at-send-time staff client first receives them: delivered ticks.
     if chat then
-        for _, row in ipairs(rows) do Admin.markReportDelivered(row.id, '@staff') end
+        for _, row in ipairs(rows) do
+            Admin.markReportDelivered(row.id, '@staff')
+        end
     end
     return rows
 end)
@@ -266,10 +328,14 @@ end)
 -- `opts.live` is a refresh of a conversation already on screen: nothing is flagged unread.
 Kora.callback.register('kora_admin:menuReport', function(src, id, opts)
     local ok, err = allowed(src, Config.reports.staffLevel)
-    if not ok then return nil, err end
+    if not ok then
+        return nil, err
+    end
 
     local report = Admin.getReport(id)
-    if not report then return nil, Kora.lang('error.report_not_found_2') end
+    if not report then
+        return nil, Kora.lang('error.report_not_found_2')
+    end
     if Admin.reportChat() then
         return Admin.reportConversation(src, report, 'staff', type(opts) == 'table' and opts.live == true)
     end
@@ -280,33 +346,53 @@ end)
 -- Player side of the report chat. Ownership is always the reporter licence on the
 -- stored row (never a client-supplied id or name); staff use the staff callbacks.
 local function playerLicense(src)
-    if not Admin.reportChat() or Admin.reportChat().playerUi == false then return nil, Kora.lang('error.report_chat_is_disabled') end
+    if not Admin.reportChat() or Admin.reportChat().playerUi == false then
+        return nil, Kora.lang('error.report_chat_is_disabled')
+    end
     local license = exports.kora_core:primary(src)
-    if not license then return nil, Kora.lang('error.you_are_not_logged_in_2') end
+    if not license then
+        return nil, Kora.lang('error.you_are_not_logged_in_2')
+    end
     return license
 end
 
 Kora.callback.register('kora_admin:myReports', function(src, page)
     local license, err = playerLicense(src)
-    if not license then return nil, err end
+    if not license then
+        return nil, err
+    end
     local rows = Admin.queryReports({
-        status = 'all', license = license, page = math.max(1, math.floor(tonumber(page) or 1)),
-        unreadFor = license, unreadRole = 'staff',
+        status = 'all',
+        license = license,
+        page = math.max(1, math.floor(tonumber(page) or 1)),
+        unreadFor = license,
+        unreadRole = 'staff',
     })
     local out = {}
     for index, row in ipairs(rows) do
         -- The reporter's client now has this list: staff replies in it count as delivered.
         Admin.markReportDelivered(row.id, license)
-        out[index] = { id = row.id, status = row.status, category = row.category, subject = row.subject, age = row.age, unread = row.unread }
+        out[index] = {
+            id = row.id,
+            status = row.status,
+            category = row.category,
+            subject = row.subject,
+            age = row.age,
+            unread = row.unread,
+        }
     end
     return out
 end, { rateLimit = { max = 20, window = 10000 } })
 
 Kora.callback.register('kora_admin:myReport', function(src, id, opts)
     local license, err = playerLicense(src)
-    if not license then return nil, err end
+    if not license then
+        return nil, err
+    end
     local report = Admin.getReport(id)
-    if not report or report.reporter_license ~= license then return nil, Kora.lang('error.report_not_found_3') end
+    if not report or report.reporter_license ~= license then
+        return nil, Kora.lang('error.report_not_found_3')
+    end
     return Admin.reportConversation(src, report, 'player', type(opts) == 'table' and opts.live == true)
 end, { rateLimit = { max = 30, window = 10000 } })
 
@@ -314,10 +400,18 @@ end, { rateLimit = { max = 30, window = 10000 } })
 -- sender owns the report or holds Config.reports.staffLevel, that it is still open,
 -- the message length and the per-sender rate limit, and writes the audit entry.
 Kora.callback.register('kora_admin:reportChatSend', function(src, id, message)
-    if not Admin.reportChat() then return nil, Kora.lang('error.report_chat_is_disabled_2') end
-    if type(message) ~= 'string' then return nil, Kora.lang('error.message_required_2') end
-    if #message > 8 * Config.reports.maxMessageLength then return nil, Kora.lang('error.message_too_long_2') end
+    if not Admin.reportChat() then
+        return nil, Kora.lang('error.report_chat_is_disabled_2')
+    end
+    if type(message) ~= 'string' then
+        return nil, Kora.lang('error.message_required_2')
+    end
+    if #message > 8 * Config.reports.maxMessageLength then
+        return nil, Kora.lang('error.message_too_long_2')
+    end
     local ok, err = Admin.replyToReport(src, id, message, { chat = true })
-    if not ok then return nil, err end
+    if not ok then
+        return nil, err
+    end
     return true
 end, { rateLimit = { max = 10, window = 10000 } })

@@ -11,7 +11,8 @@ function Admin.respond(src, ok, message, opts)
     local context = Admin.commandContext(src)
     if context then
         context.ok = context.ok and ok
-        context.messages[#context.messages + 1] = message or (ok and Kora.lang('error.done') or Kora.lang('error.unknown'))
+        context.messages[#context.messages + 1] = message
+            or (ok and Kora.lang('error.done') or Kora.lang('error.unknown'))
         return
     end
     Kora.bridge.sendNotify(src, {

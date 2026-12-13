@@ -60,7 +60,7 @@ Config.announcement = {
     -- alert for every player when the announcement arrives. Kora.notify is silent,
     -- so this is the only sound. Set enabled = false for silent announcements.
     -- name/set is any stock GTA frontend sound (PlaySoundFrontend).
-    sound = { enabled = true, name = "CHALLENGE_UNLOCKED", set = "HUD_AWARDS" },
+    sound = { enabled = true, name = 'CHALLENGE_UNLOCKED', set = 'HUD_AWARDS' },
 }
 
 Config.moderation = {
@@ -69,7 +69,7 @@ Config.moderation = {
 
 Config.ban = {
     durationUnits = { m = 60, h = 3600, d = 86400, w = 604800 }, -- seconds per duration-string unit ('30m', '2d', ...)
-    durationWords = { perm = true, permanent = true },           -- words treated as a permanent ban (expire = NULL)
+    durationWords = { perm = true, permanent = true }, -- words treated as a permanent ban (expire = NULL)
 }
 
 -- Matches txAdmin's own teleport algorithm (resource/menu/client/
@@ -80,27 +80,37 @@ Config.ban = {
 -- has no timeout) -- kept here as a safety net so a destination that never
 -- resolves collision can't leave the screen faded out forever.
 Config.teleport = {
-    fadeTime = 500,             -- ms for the screen fade out/in around a teleport
-    collisionTimeout = 2000,    -- ms to wait on IsEntityWaitingForWorldCollision before teleporting anyway
-    tpbackHistory = 1,          -- how many previous positions /tpback can undo (1 = last position only)
+    fadeTime = 500, -- ms for the screen fade out/in around a teleport
+    collisionTimeout = 2000, -- ms to wait on IsEntityWaitingForWorldCollision before teleporting anyway
+    tpbackHistory = 1, -- how many previous positions /tpback can undo (1 = last position only)
     waypointLaunchHeight = 100.0, -- fixed altitude every teleport lands at first, before collision has streamed in
-    groundZAttempts = 5,        -- findGroundZ (ground-snapped destinations only, e.g. /tpm) retries this many times
-    groundZRetryDelay = 500,    -- ms between groundZAttempts retries
+    groundZAttempts = 5, -- findGroundZ (ground-snapped destinations only, e.g. /tpm) retries this many times
+    groundZRetryDelay = 500, -- ms between groundZAttempts retries
 }
 
 Config.noclip = {
-    baseSpeed = 2.0,       -- metres/tick at normal speed
-    fastMultiplier = 3.0,  -- speed multiplier while Shift is held
+    baseSpeed = 2.0, -- metres/tick at normal speed
+    fastMultiplier = 3.0, -- speed multiplier while Shift is held
     slowMultiplier = 0.35, -- precision speed multiplier while Alt is held
-    adMode = 'strafe',     -- what A and D do: 'strafe' slides sideways relative to the camera, 'turn' yaws the view
-    turnSpeed = 2.0,       -- degrees/frame the view turns while A or D is held and adMode is 'turn'
-    lookSpeed = 8.0,       -- degrees the view turns per unit of horizontal mouse / right-stick input
+    adMode = 'strafe', -- what A and D do: 'strafe' slides sideways relative to the camera, 'turn' yaws the view
+    turnSpeed = 2.0, -- degrees/frame the view turns while A or D is held and adMode is 'turn'
+    lookSpeed = 8.0, -- degrees the view turns per unit of horizontal mouse / right-stick input
 }
 
 Config.world = {
     weatherTypes = {
-        'EXTRASUNNY', 'CLEAR', 'CLOUDS', 'OVERCAST', 'RAIN', 'CLEARING',
-        'THUNDER', 'SMOG', 'FOGGY', 'XMAS', 'SNOWLIGHT', 'BLIZZARD',
+        'EXTRASUNNY',
+        'CLEAR',
+        'CLOUDS',
+        'OVERCAST',
+        'RAIN',
+        'CLEARING',
+        'THUNDER',
+        'SMOG',
+        'FOGGY',
+        'XMAS',
+        'SNOWLIGHT',
+        'BLIZZARD',
     },
     syncOnPlayerLoaded = true, -- re-apply the current server-held weather/time to a client on join
     -- One-click clock presets. These are the words `/time` accepts in place of
@@ -162,7 +172,7 @@ Config.entityPicker = {
 
 Config.spectate = {
     stopKey = 'BACK', -- default key that exits spectating (rebindable in FiveM settings; empty = unbound)
-    showHint = true,   -- show an on-screen "stop spectating" key hint while spectating
+    showHint = true, -- show an on-screen "stop spectating" key hint while spectating
 }
 
 Config.medal = {
@@ -200,7 +210,11 @@ Config.reports = {
     types = {
         { id = 'player', label = 'Player', description = 'Rule breaking, harassment, or another player issue' },
         { id = 'bug', label = 'Bug', description = 'Something on the server is broken or behaving incorrectly' },
-        { id = 'exploit', label = 'Exploit / Cheating', description = 'Possible exploit abuse, cheating, or suspicious behaviour' },
+        {
+            id = 'exploit',
+            label = 'Exploit / Cheating',
+            description = 'Possible exploit abuse, cheating, or suspicious behaviour',
+        },
         { id = 'gameplay', label = 'Gameplay', description = 'A character, job, item, vehicle, or world issue' },
         { id = 'question', label = 'Question / Help', description = 'Help understanding or using a server feature' },
         { id = 'other', label = 'Other', description = 'Anything that does not fit another report type' },
@@ -265,15 +279,38 @@ if Kora and Kora.config and Kora.config.adopt then
     if Kora.config.extend then
         Kora.config.extend({
             noclip = {
-                adMode = Kora.config.enum('strafe', { options = {
-                    { value = 'strafe', label = 'Strafe sideways' },
-                    { value = 'turn', label = 'Turn the view' },
-                }, live = true, label = 'Noclip A / D behaviour',
-                    description = 'Strafe slides left/right relative to the camera heading; Turn rotates the view on the spot. The mouse always looks around.' }),
-                turnSpeed = Kora.config.number(2.0, { live = true, min = 0.1, max = 10.0, label = 'Noclip turn speed',
-                    description = 'Degrees per frame the view turns while A or D is held and A / D behaviour is Turn.' }),
-                lookSpeed = Kora.config.number(8.0, { live = true, min = 1.0, max = 30.0, label = 'Noclip look speed',
-                    description = 'How fast horizontal mouse or right-stick movement turns the view while in noclip.' }),
+                adMode = Kora.config.enum(
+                    'strafe',
+                    {
+                        options = {
+                            { value = 'strafe', label = 'Strafe sideways' },
+                            { value = 'turn', label = 'Turn the view' },
+                        },
+                        live = true,
+                        label = 'Noclip A / D behaviour',
+                        description = 'Strafe slides left/right relative to the camera heading; Turn rotates the view on the spot. The mouse always looks around.',
+                    }
+                ),
+                turnSpeed = Kora.config.number(
+                    2.0,
+                    {
+                        live = true,
+                        min = 0.1,
+                        max = 10.0,
+                        label = 'Noclip turn speed',
+                        description = 'Degrees per frame the view turns while A or D is held and A / D behaviour is Turn.',
+                    }
+                ),
+                lookSpeed = Kora.config.number(
+                    8.0,
+                    {
+                        live = true,
+                        min = 1.0,
+                        max = 30.0,
+                        label = 'Noclip look speed',
+                        description = 'How fast horizontal mouse or right-stick movement turns the view while in noclip.',
+                    }
+                ),
             },
         })
     end

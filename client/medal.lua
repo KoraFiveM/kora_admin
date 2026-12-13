@@ -18,14 +18,18 @@ local function publicKey()
     local convar = Config.medal and trim(Config.medal.publicKeyConvar)
     if convar ~= '' and type(GetConvar) == 'function' then
         local replicated = trim(GetConvar(convar, ''))
-        if replicated ~= '' then key = replicated end
+        if replicated ~= '' then
+            key = replicated
+        end
     end
     return key
 end
 
 ---@return boolean
 function Admin.isMedalConfigured()
-    return Config.medal ~= nil and publicKey() ~= '' and type(Config.medal.events) == 'table'
+    return Config.medal ~= nil
+        and publicKey() ~= ''
+        and type(Config.medal.events) == 'table'
         and #Config.medal.events > 0
 end
 
@@ -42,8 +46,14 @@ function Admin.invokeMedalEvent(event)
     local eventName = type(event) == 'table' and trim(event.name) or ''
     local duration = type(event) == 'table' and tonumber(event.duration) or nil
     local captureDelayMs = type(event) == 'table' and tonumber(event.captureDelayMs or 0) or nil
-    if not eventId:match('^%d+$') or eventName == '' or not duration or duration <= 0
-        or not captureDelayMs or captureDelayMs < 0 then
+    if
+        not eventId:match('^%d+$')
+        or eventName == ''
+        or not duration
+        or duration <= 0
+        or not captureDelayMs
+        or captureDelayMs < 0
+    then
         notify('error', Kora.lang('error.medal_event_invalid'))
         return false
     end
@@ -69,7 +79,9 @@ function Admin.invokeMedalEvent(event)
     })
 
     SetTimeout((tonumber(Config.medal.requestTimeoutMs) or 5000) + 1000, function()
-        if not pending[requestId] then return end
+        if not pending[requestId] then
+            return
+        end
         pending[requestId] = nil
         notify('error', Kora.lang('error.medal_timeout'))
     end)
@@ -81,7 +93,9 @@ RegisterNUICallback('kora_admin:medal:result', function(data, cb)
 
     local requestId = type(data) == 'table' and tostring(data.requestId or '') or ''
     local eventName = pending[requestId]
-    if not eventName then return end
+    if not eventName then
+        return
+    end
     pending[requestId] = nil
 
     local status = tonumber(data.status) or 0
