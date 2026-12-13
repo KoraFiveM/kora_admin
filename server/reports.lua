@@ -696,14 +696,11 @@ function Admin.replyToReport(src, id, message, opts)
         end
         Admin.log(src, 'report_reply', reportTarget(row), { reportId = row.id, message = message })
     else
-        notifyStaff(
-            {
-                title = ('Report #%s updated'):format(row.id),
-                message = ('%s: %s'):format(name, chat and Admin.reportSubject(message, 200) or message),
-                type = 'info',
-            },
-            claimerSource(row)
-        )
+        notifyStaff({
+            title = ('Report #%s updated'):format(row.id),
+            message = ('%s: %s'):format(name, chat and Admin.reportSubject(message, 200) or message),
+            type = 'info',
+        }, claimerSource(row))
         pushReporter(row, { kind = 'own' })
         if chat then
             Admin.markReportDeliveredToStaff(row.id, src)
@@ -737,14 +734,11 @@ function Admin.claimReport(src, id)
         return false, dbErr or 'could not claim report'
     end
     Admin.log(src, 'report_claim', reportTarget(row), { reportId = row.id })
-    notifyReporter(
-        row,
-        {
-            title = ('Report #%s claimed'):format(row.id),
-            message = ('%s is handling your report.'):format(name),
-            type = 'info',
-        }
-    )
+    notifyReporter(row, {
+        title = ('Report #%s claimed'):format(row.id),
+        message = ('%s is handling your report.'):format(name),
+        type = 'info',
+    })
     pushReporter(row, { kind = 'status' })
     broadcastReportChange(row.id, src)
     return true

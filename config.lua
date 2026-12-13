@@ -279,38 +279,29 @@ if Kora and Kora.config and Kora.config.adopt then
     if Kora.config.extend then
         Kora.config.extend({
             noclip = {
-                adMode = Kora.config.enum(
-                    'strafe',
-                    {
-                        options = {
-                            { value = 'strafe', label = 'Strafe sideways' },
-                            { value = 'turn', label = 'Turn the view' },
-                        },
-                        live = true,
-                        label = 'Noclip A / D behaviour',
-                        description = 'Strafe slides left/right relative to the camera heading; Turn rotates the view on the spot. The mouse always looks around.',
-                    }
-                ),
-                turnSpeed = Kora.config.number(
-                    2.0,
-                    {
-                        live = true,
-                        min = 0.1,
-                        max = 10.0,
-                        label = 'Noclip turn speed',
-                        description = 'Degrees per frame the view turns while A or D is held and A / D behaviour is Turn.',
-                    }
-                ),
-                lookSpeed = Kora.config.number(
-                    8.0,
-                    {
-                        live = true,
-                        min = 1.0,
-                        max = 30.0,
-                        label = 'Noclip look speed',
-                        description = 'How fast horizontal mouse or right-stick movement turns the view while in noclip.',
-                    }
-                ),
+                adMode = Kora.config.enum('strafe', {
+                    options = {
+                        { value = 'strafe', label = 'Strafe sideways' },
+                        { value = 'turn', label = 'Turn the view' },
+                    },
+                    live = true,
+                    label = 'Noclip A / D behaviour',
+                    description = 'Strafe slides left/right relative to the camera heading; Turn rotates the view on the spot. The mouse always looks around.',
+                }),
+                turnSpeed = Kora.config.number(2.0, {
+                    live = true,
+                    min = 0.1,
+                    max = 10.0,
+                    label = 'Noclip turn speed',
+                    description = 'Degrees per frame the view turns while A or D is held and A / D behaviour is Turn.',
+                }),
+                lookSpeed = Kora.config.number(8.0, {
+                    live = true,
+                    min = 1.0,
+                    max = 30.0,
+                    label = 'Noclip look speed',
+                    description = 'How fast horizontal mouse or right-stick movement turns the view while in noclip.',
+                }),
             },
         })
     end

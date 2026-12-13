@@ -719,19 +719,15 @@ local SECTIONS = {
                 label = Kora.lang('ui.menu_set_health'),
                 level = 'mod',
                 icon = 'heart',
-                run = withFields(
-                    'health',
+                run = withFields('health', {
                     {
-                        {
-                            id = 'value',
-                            label = Kora.lang('ui.menu_health_0_100_blank_full'),
-                            type = 'number',
-                            min = 0,
-                            max = 100,
-                        },
+                        id = 'value',
+                        label = Kora.lang('ui.menu_health_0_100_blank_full'),
+                        type = 'number',
+                        min = 0,
+                        max = 100,
                     },
-                    Kora.lang('ui.menu_set_health')
-                ),
+                }, Kora.lang('ui.menu_set_health')),
             },
             {
                 id = 'selfrevive',
@@ -745,19 +741,15 @@ local SECTIONS = {
                 label = Kora.lang('ui.menu_set_armor'),
                 level = 'mod',
                 icon = 'shield',
-                run = withFields(
-                    'armor',
+                run = withFields('armor', {
                     {
-                        {
-                            id = 'value',
-                            label = Kora.lang('ui.menu_armor_blank_full'),
-                            type = 'number',
-                            min = 0,
-                            max = 100,
-                        },
+                        id = 'value',
+                        label = Kora.lang('ui.menu_armor_blank_full'),
+                        type = 'number',
+                        min = 0,
+                        max = 100,
                     },
-                    Kora.lang('ui.menu_set_armor')
-                ),
+                }, Kora.lang('ui.menu_set_armor')),
             },
         },
     },
@@ -1072,7 +1064,14 @@ local SECTIONS = {
                 icon = 'unlock',
                 run = withFields(
                     'unban',
-                    { { id = 'target', label = Kora.lang('ui.menu_license_or_ban_id'), type = 'text', required = true } },
+                    {
+                        {
+                            id = 'target',
+                            label = Kora.lang('ui.menu_license_or_ban_id'),
+                            type = 'text',
+                            required = true,
+                        },
+                    },
                     Kora.lang('ui.menu_unban')
                 ),
             },

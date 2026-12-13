@@ -228,15 +228,12 @@ local function scheduleRestart(context, reason, confirmed)
         delay_seconds = delay,
     })
     restartPending = true
-    Kora.bridge.sendNotify(
-        -1,
-        {
-            title = Kora.lang('title.server_restart'),
-            message = Kora.lang('ui.restart_in', delay, reason),
-            type = 'warning',
-            time = 10000,
-        }
-    )
+    Kora.bridge.sendNotify(-1, {
+        title = Kora.lang('title.server_restart'),
+        message = Kora.lang('ui.restart_in', delay, reason),
+        type = 'warning',
+        time = 10000,
+    })
     SetTimeout(delay * 1000, function()
         CreateThread(function()
             local level = freshLevel(context.userId)
@@ -258,14 +255,11 @@ local function scheduleRestart(context, reason, confirmed)
                     nil,
                     { discord_id = context.userId, reason = 'Access or configuration changed' }
                 )
-                Kora.bridge.sendNotify(
-                    -1,
-                    {
-                        title = Kora.lang('title.restart_cancelled'),
-                        message = Kora.lang('error.restart_auth_unavailable'),
-                        type = 'info',
-                    }
-                )
+                Kora.bridge.sendNotify(-1, {
+                    title = Kora.lang('title.restart_cancelled'),
+                    message = Kora.lang('error.restart_auth_unavailable'),
+                    type = 'info',
+                })
                 return
             end
             Admin.commandContexts[coroutine.running()] = context
@@ -294,14 +288,11 @@ local function scheduleRestart(context, reason, confirmed)
                         nil,
                         { discord_id = context.userId, error = tostring(message) }
                     )
-                    Kora.bridge.sendNotify(
-                        -1,
-                        {
-                            title = Kora.lang('title.restart_unconfirmed'),
-                            message = Kora.lang('error.restart_unconfirmed'),
-                            type = 'error',
-                        }
-                    )
+                    Kora.bridge.sendNotify(-1, {
+                        title = Kora.lang('title.restart_unconfirmed'),
+                        message = Kora.lang('error.restart_unconfirmed'),
+                        type = 'error',
+                    })
                 end)
             end)
         end)
