@@ -45,7 +45,9 @@ local function reviveLocalPed()
         NetworkResurrectLocalPlayer(coords.x, coords.y, coords.z, GetEntityHeading(ped), true, false)
     end
     SetEntityHealth(ped, GetEntityMaxHealth(ped))
-    if not inVehicle then ClearPedTasksImmediately(ped) end
+    if not inVehicle then
+        ClearPedTasksImmediately(ped)
+    end
     TriggerEvent('hospital:client:Revive')
     TriggerEvent('kora_ambulance:client:revived', 100)
 end
@@ -62,7 +64,9 @@ end)
 
 RegisterNetEvent('kora_admin:client:fix', function()
     local veh = GetVehiclePedIsIn(PlayerPedId(), false)
-    if veh == 0 then return end
+    if veh == 0 then
+        return
+    end
     SetVehicleFixed(veh)
     SetVehicleDeformationFixed(veh)
     SetVehicleUndriveable(veh, false)
@@ -77,7 +81,9 @@ end)
 local lastAdminEntity
 
 RegisterNetEvent('kora_admin:client:spawnEntity', function(model)
-    if type(model) ~= 'string' then return end
+    if type(model) ~= 'string' then
+        return
+    end
 
     local ped = PlayerPedId()
     local coords = GetOffsetFromEntityInWorldCoords(ped, 0.0, Config.entity.spawnOffset, 0.0)
@@ -92,7 +98,10 @@ RegisterNetEvent('kora_admin:client:spawnEntity', function(model)
     }, { preset = 'static' })
 
     if not entity then
-        Kora.bridge.sendNotify({ type = 'error', message = Kora.lang('error.spawn_entity_failed', model, err or Kora.lang('error.unknown')) })
+        Kora.bridge.sendNotify({
+            type = 'error',
+            message = Kora.lang('error.spawn_entity_failed', model, err or Kora.lang('error.unknown')),
+        })
         return
     end
 
@@ -124,20 +133,28 @@ RegisterNetEvent('kora_admin:client:enterVehicle', function(netId, seat)
             Wait(100)
             attempts = attempts + 1
         end
-        if not NetworkDoesEntityExistWithNetworkId(netId) then return end
+        if not NetworkDoesEntityExistWithNetworkId(netId) then
+            return
+        end
         local vehicle = NetworkGetEntityFromNetworkId(netId)
-        if vehicle == 0 or not DoesEntityExist(vehicle) then return end
+        if vehicle == 0 or not DoesEntityExist(vehicle) then
+            return
+        end
         -- The server-created vehicle can still be migrating to this client.
         -- Warping in before that settles leaves vehicle listeners (HUD, core
         -- vehicle events) holding a handle that stops resolving a tick later.
         attempts = 0
         while not (DoesEntityExist(vehicle) and NetworkHasControlOfEntity(vehicle)) and attempts < 20 do
-            if DoesEntityExist(vehicle) then NetworkRequestControlOfEntity(vehicle) end
+            if DoesEntityExist(vehicle) then
+                NetworkRequestControlOfEntity(vehicle)
+            end
             Wait(50)
             attempts = attempts + 1
             vehicle = NetworkGetEntityFromNetworkId(netId)
         end
-        if vehicle == 0 or not DoesEntityExist(vehicle) then return end
+        if vehicle == 0 or not DoesEntityExist(vehicle) then
+            return
+        end
         SetVehicleHasBeenOwnedByPlayer(vehicle, true)
         SetVehicleNeedsToBeHotwired(vehicle, false)
         SetVehicleFuelLevel(vehicle, 100.0)
@@ -217,9 +234,13 @@ end)
 -- overrides when this resource stops so an admin cannot be left frozen,
 -- invisible, or invincible after its authoritative state table is cleared.
 AddEventHandler('onClientResourceStop', function(resource)
-    if resource ~= GetCurrentResourceName() then return end
+    if resource ~= GetCurrentResourceName() then
+        return
+    end
     local ped = PlayerPedId()
-    if ped == 0 then return end
+    if ped == 0 then
+        return
+    end
     FreezeEntityPosition(ped, false)
     SetEntityInvincible(ped, false)
     SetEntityVisible(ped, true, false)
@@ -228,6 +249,8 @@ end)
 -- Played alongside the /announce notification (Kora.notify has no sound of its own).
 RegisterNetEvent('kora_admin:client:announceSound', function()
     local sound = Config.announcement.sound
-    if not sound.enabled then return end
+    if not sound.enabled then
+        return
+    end
     Kora.sound.playFrontend(sound.name, sound.set)
 end)

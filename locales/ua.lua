@@ -17,7 +17,7 @@ return {
     ui = {
         confirm_kick = 'Вигнати цього гравця?',
         confirm_kill = 'Убити цього гравця?',
-        confirm_clear_inventory = "Очистити весь інвентар цього гравця?",
+        confirm_clear_inventory = 'Очистити весь інвентар цього гравця?',
         confirm_temporary_access = 'Надати тимчасовий доступ адміністратора?',
         confirm_permission_grant = "Надати цей рівень? Так може з'явитися ще один обліковий запис із розширеними правами.",
         online = 'Онлайн',

@@ -1,8 +1,6 @@
 -- /car, /veh, /givevehicle, /ownveh, /dv, /fix
---
 -- /givekeys belongs to kora_vehiclekeys (a player hands over keys they hold);
 -- this resource must not register a command with that name.
---
 -- Vehicle creation is server-owned so it remains compatible with strict entity
 -- lockdown. The recipient client receives only the resulting network id for
 -- the local warp after this permission-checked command succeeds.
@@ -11,20 +9,30 @@ local OPTS_ADMIN = { permission = 'admin', checkPermission = Admin.checkLevel, r
 local OPTS_MOD = { permission = 'mod', checkPermission = Admin.checkLevel, resource = 'kora_admin' }
 
 local function validModel(model)
-    if type(model) ~= 'string' or not model:match('^[%w_]+$') then return nil end
+    if type(model) ~= 'string' or not model:match('^[%w_]+$') then
+        return nil
+    end
     model = model:lower()
 
     -- The shared lookup also includes streamed addon vehicles.
-    if Kora.shared.get('vehicles', model) then return model end
+    if Kora.shared.get('vehicles', model) then
+        return model
+    end
     local hash = joaat(model)
-    if hash == 0 or hash == -1 or not Kora.lookup.model(hash, 'vehicle') then return nil end
+    if hash == 0 or hash == -1 or not Kora.lookup.model(hash, 'vehicle') then
+        return nil
+    end
     return model
 end
 
 local function validPlate(plate)
-    if type(plate) ~= 'string' then return nil end
+    if type(plate) ~= 'string' then
+        return nil
+    end
     plate = plate:upper()
-    if #plate < 1 or #plate > 15 or not plate:match('^[A-Z0-9]+$') then return nil end
+    if #plate < 1 or #plate > 15 or not plate:match('^[A-Z0-9]+$') then
+        return nil
+    end
     return plate
 end
 
@@ -32,9 +40,13 @@ end
 ---@param vehicle integer
 ---@return boolean granted
 local function giveVehicleKeys(targetSrc, vehicle)
-    if not vehicle or vehicle == 0 or not DoesEntityExist(vehicle) then return false end
+    if not vehicle or vehicle == 0 or not DoesEntityExist(vehicle) then
+        return false
+    end
     local plate = GetVehicleNumberPlateText(vehicle)
-    if type(plate) ~= 'string' or plate:match('^%s*$') then return false end
+    if type(plate) ~= 'string' or plate:match('^%s*$') then
+        return false
+    end
 
     -- Administrative grants must work on servers that have disabled ordinary
     -- temporary keys. kora_vehiclekeys still owns plate normalisation and access
@@ -44,7 +56,9 @@ end
 
 local function spawnFor(targetSrc, model)
     local ped = GetPlayerPed(targetSrc)
-    if not ped or ped == 0 then return nil, Kora.lang('error.target_player_is_unavailable') end
+    if not ped or ped == 0 then
+        return nil, Kora.lang('error.target_player_is_unavailable')
+    end
 
     local origin = GetEntityCoords(ped)
     local heading = GetEntityHeading(ped)
@@ -90,48 +104,85 @@ end
 
 Admin.addCommand('car', 'Spawn a vehicle and get in', { { name = 'model' } }, true, function(source, args)
     local model = validModel(args[1])
-    if not model then return Admin.respond(source, false, Kora.lang('error.unknown_vehicle_model')) end
+    if not model then
+        return Admin.respond(source, false, Kora.lang('error.unknown_vehicle_model'))
+    end
 
     local _, spawnErr = spawnFor(source, model)
-    if spawnErr then return Admin.respond(source, false, spawnErr) end
+    if spawnErr then
+        return Admin.respond(source, false, spawnErr)
+    end
     Admin.log(source, 'car', nil, { model = model })
     Admin.respond(source, true, Kora.lang('success.success_spawned_s', model))
 end, OPTS_ADMIN)
 
-Admin.addCommand('veh', 'Spawn a vehicle for a player', { { name = 'id' }, { name = 'model' } }, true, function(source, args)
-    local targetSrc, data, err = Admin.resolveTarget(source, args[1])
-    if not targetSrc then return Admin.respond(source, false, err) end
+Admin.addCommand(
+    'veh',
+    'Spawn a vehicle for a player',
+    { { name = 'id' }, { name = 'model' } },
+    true,
+    function(source, args)
+        local targetSrc, data, err = Admin.resolveTarget(source, args[1])
+        if not targetSrc then
+            return Admin.respond(source, false, err)
+        end
 
-    local model = validModel(args[2])
-    if not model then return Admin.respond(source, false, Kora.lang('error.unknown_vehicle_model')) end
+        local model = validModel(args[2])
+        if not model then
+            return Admin.respond(source, false, Kora.lang('error.unknown_vehicle_model'))
+        end
 
-    local _, spawnErr = spawnFor(targetSrc, model)
-    if spawnErr then return Admin.respond(source, false, spawnErr) end
-    if Config.vehicle.notifyTarget and targetSrc ~= source then
-        Kora.bridge.sendNotify(targetSrc, { message = Kora.lang('success.received_vehicle', model), type = 'success' })
-    end
-    Admin.log(source, 'veh', data, { model = model })
-    Admin.respond(source, true, Kora.lang('success.success_spawned_s_for_s', model, data.name))
-end, OPTS_ADMIN)
+        local _, spawnErr = spawnFor(targetSrc, model)
+        if spawnErr then
+            return Admin.respond(source, false, spawnErr)
+        end
+        if Config.vehicle.notifyTarget and targetSrc ~= source then
+            Kora.bridge.sendNotify(
+                targetSrc,
+                { message = Kora.lang('success.received_vehicle', model), type = 'success' }
+            )
+        end
+        Admin.log(source, 'veh', data, { model = model })
+        Admin.respond(source, true, Kora.lang('success.success_spawned_s_for_s', model, data.name))
+    end,
+    OPTS_ADMIN
+)
 
-Admin.addCommand('givevehicle', 'Add a personal vehicle to a player garage', {
-    { name = 'id' }, { name = 'model' }, { name = 'plate' },
-}, true, function(source, args)
-    local _, data, err = Admin.resolveTarget(source, args[1])
-    if not data then return Admin.respond(source, false, err) end
+Admin.addCommand(
+    'givevehicle',
+    'Add a personal vehicle to a player garage',
+    {
+        { name = 'id' },
+        { name = 'model' },
+        { name = 'plate' },
+    },
+    true,
+    function(source, args)
+        local _, data, err = Admin.resolveTarget(source, args[1])
+        if not data then
+            return Admin.respond(source, false, err)
+        end
 
-    local model = validModel(args[2])
-    if not model then return Admin.respond(source, false, Kora.lang('error.unknown_vehicle_model')) end
+        local model = validModel(args[2])
+        if not model then
+            return Admin.respond(source, false, Kora.lang('error.unknown_vehicle_model'))
+        end
 
-    local plate = validPlate(args[3])
-    if not plate then return Admin.respond(source, false, Kora.lang('error.plate_must_be_1_15_letters')) end
+        local plate = validPlate(args[3])
+        if not plate then
+            return Admin.respond(source, false, Kora.lang('error.plate_must_be_1_15_letters'))
+        end
 
-    local created, createErr = exports.kora_core:createVehicle(data.citizenid, model, plate)
-        if not created then return Admin.respond(source, false, createErr or Kora.lang('error.vehicle_save_failed')) end
+        local created, createErr = exports.kora_core:createVehicle(data.citizenid, model, plate)
+        if not created then
+            return Admin.respond(source, false, createErr or Kora.lang('error.vehicle_save_failed'))
+        end
 
-    Admin.log(source, 'givevehicle', data, { model = model, plate = plate })
-    Admin.respond(source, true, Kora.lang('success.success_added_s_s_to_s_s', model, plate, data.name))
-end, OPTS_ADMIN)
+        Admin.log(source, 'givevehicle', data, { model = model, plate = plate })
+        Admin.respond(source, true, Kora.lang('success.success_added_s_s_to_s_s', model, plate, data.name))
+    end,
+    OPTS_ADMIN
+)
 
 -- True when another player is sitting in the vehicle; /dv never deletes those
 -- out from under their driver.
@@ -139,7 +190,9 @@ local function occupiedByOther(vehicle, source)
     local own = GetPlayerPed(source)
     for seat = -1, 6 do
         local ped = GetPedInVehicleSeat(vehicle, seat)
-        if ped and ped ~= 0 and ped ~= own and IsPedAPlayer(ped) then return true end
+        if ped and ped ~= 0 and ped ~= own and IsPedAPlayer(ped) then
+            return true
+        end
     end
     return false
 end
@@ -156,63 +209,85 @@ local function vehiclesNear(source, radius)
             local coords = GetEntityCoords(vehicle)
             local dx, dy, dz = coords.x - origin.x, coords.y - origin.y, coords.z - origin.z
             local distance = math.sqrt(dx * dx + dy * dy + dz * dz)
-            if distance <= radius then found[#found + 1] = { entity = vehicle, distance = distance } end
+            if distance <= radius then
+                found[#found + 1] = { entity = vehicle, distance = distance }
+            end
         end
     end
-    table.sort(found, function(a, b) return a.distance < b.distance end)
+    table.sort(found, function(a, b)
+        return a.distance < b.distance
+    end)
     return found
 end
 
-Admin.addCommand('dv', 'Delete the vehicle you are in, else the nearest one (or all within [radius])', { { name = 'radius' } }, false, function(source, args)
-    local nearest = tonumber(Config.dv.nearestRadius) or 0
-    local maxRadius = tonumber(Config.dv.maxRadius) or 0
-    local vehicle = GetVehiclePedIsIn(GetPlayerPed(source))
-    local inVehicle = vehicle ~= 0 and DoesEntityExist(vehicle)
+Admin.addCommand(
+    'dv',
+    'Delete the vehicle you are in, else the nearest one (or all within [radius])',
+    { { name = 'radius' } },
+    false,
+    function(source, args)
+        local nearest = tonumber(Config.dv.nearestRadius) or 0
+        local maxRadius = tonumber(Config.dv.maxRadius) or 0
+        local vehicle = GetVehiclePedIsIn(GetPlayerPed(source))
+        local inVehicle = vehicle ~= 0 and DoesEntityExist(vehicle)
 
-    -- nearestRadius = 0 keeps the original in-vehicle-only behaviour.
-    if nearest <= 0 then
-        if not inVehicle then return Admin.respond(source, false, Kora.lang('error.you_are_not_in_a_vehicle')) end
-        DeleteEntity(vehicle)
-        Admin.log(source, 'dv')
-        return Admin.respond(source, true, Kora.lang('success.deleted_your_current_vehicle'))
-    end
-
-    local radius
-    if args and args[1] ~= nil and args[1] ~= '' then
-        radius = tonumber(args[1])
-        if not radius or radius ~= radius or radius <= 0 or radius == math.huge then
-            return Admin.respond(source, false, Kora.lang('error.radius_must_be_a_positive_number'))
+        -- nearestRadius = 0 keeps the original in-vehicle-only behaviour.
+        if nearest <= 0 then
+            if not inVehicle then
+                return Admin.respond(source, false, Kora.lang('error.you_are_not_in_a_vehicle'))
+            end
+            DeleteEntity(vehicle)
+            Admin.log(source, 'dv')
+            return Admin.respond(source, true, Kora.lang('success.deleted_your_current_vehicle'))
         end
-        radius = math.min(radius, maxRadius > 0 and maxRadius or nearest)
-    elseif inVehicle then
-        local plate = GetVehicleNumberPlateText(vehicle)
-        DeleteEntity(vehicle)
-        Admin.log(source, 'dv', nil, { mode = 'current', plate = plate })
-        return Admin.respond(source, true, Kora.lang('success.deleted_your_current_vehicle'))
-    end
 
-    local candidates = {}
-    for _, found in ipairs(vehiclesNear(source, radius or nearest)) do
-        if not occupiedByOther(found.entity, source) then candidates[#candidates + 1] = found.entity end
-    end
-    if #candidates == 0 then
-        return Admin.respond(source, false, Kora.lang('error.error_no_vehicle_within_1f_m', radius or nearest))
-    end
-    if not radius then candidates = { candidates[1] } end
+        local radius
+        if args and args[1] ~= nil and args[1] ~= '' then
+            radius = tonumber(args[1])
+            if not radius or radius ~= radius or radius <= 0 or radius == math.huge then
+                return Admin.respond(source, false, Kora.lang('error.radius_must_be_a_positive_number'))
+            end
+            radius = math.min(radius, maxRadius > 0 and maxRadius or nearest)
+        elseif inVehicle then
+            local plate = GetVehicleNumberPlateText(vehicle)
+            DeleteEntity(vehicle)
+            Admin.log(source, 'dv', nil, { mode = 'current', plate = plate })
+            return Admin.respond(source, true, Kora.lang('success.deleted_your_current_vehicle'))
+        end
 
-    local plates = {}
-    for _, entity in ipairs(candidates) do
-        plates[#plates + 1] = tostring(GetVehicleNumberPlateText(entity))
-        DeleteEntity(entity) -- server-side delete works whichever client owns the entity
-    end
-    Admin.log(source, 'dv', nil, {
-        mode = radius and 'radius' or 'nearest', radius = radius or nearest,
-        count = #candidates, plates = table.concat(plates, ','),
-    })
-    Admin.respond(source, true, #candidates == 1
-        and ('Deleted nearby vehicle %s'):format(plates[1])
-        or ('Deleted %d vehicles within %.1f m'):format(#candidates, radius))
-end, OPTS_ADMIN)
+        local candidates = {}
+        for _, found in ipairs(vehiclesNear(source, radius or nearest)) do
+            if not occupiedByOther(found.entity, source) then
+                candidates[#candidates + 1] = found.entity
+            end
+        end
+        if #candidates == 0 then
+            return Admin.respond(source, false, Kora.lang('error.error_no_vehicle_within_1f_m', radius or nearest))
+        end
+        if not radius then
+            candidates = { candidates[1] }
+        end
+
+        local plates = {}
+        for _, entity in ipairs(candidates) do
+            plates[#plates + 1] = tostring(GetVehicleNumberPlateText(entity))
+            DeleteEntity(entity) -- server-side delete works whichever client owns the entity
+        end
+        Admin.log(source, 'dv', nil, {
+            mode = radius and 'radius' or 'nearest',
+            radius = radius or nearest,
+            count = #candidates,
+            plates = table.concat(plates, ','),
+        })
+        Admin.respond(
+            source,
+            true,
+            #candidates == 1 and ('Deleted nearby vehicle %s'):format(plates[1])
+                or ('Deleted %d vehicles within %.1f m'):format(#candidates, radius)
+        )
+    end,
+    OPTS_ADMIN
+)
 
 Admin.addCommand('fix', 'Repair the vehicle you are in', nil, false, function(source)
     if GetVehiclePedIsIn(GetPlayerPed(source)) == 0 then
@@ -229,7 +304,9 @@ end, OPTS_MOD)
 -- vehicle instead of being typed in.
 Admin.addCommand('ownveh', 'Add the vehicle you are in to your personal garage', nil, false, function(source)
     local _, data, targetErr = Admin.resolveTarget(source)
-    if not data then return Admin.respond(source, false, targetErr) end
+    if not data then
+        return Admin.respond(source, false, targetErr)
+    end
 
     local vehicle = GetVehiclePedIsIn(GetPlayerPed(source))
     if vehicle == 0 or not DoesEntityExist(vehicle) then
@@ -238,7 +315,9 @@ Admin.addCommand('ownveh', 'Add the vehicle you are in to your personal garage',
 
     local record = Kora.lookup.model(GetEntityModel(vehicle), 'vehicle')
     local model = record and validModel(record.name)
-    if not model then return Admin.respond(source, false, Kora.lang('error.unknown_vehicle_model')) end
+    if not model then
+        return Admin.respond(source, false, Kora.lang('error.unknown_vehicle_model'))
+    end
 
     -- GTA pads plates with spaces, so trim before storing and comparing.
     local plate = GetVehicleNumberPlateText(vehicle)
@@ -252,7 +331,9 @@ Admin.addCommand('ownveh', 'Add the vehicle you are in to your personal garage',
     end
 
     local created, createErr = exports.kora_core:createVehicle(data.citizenid, model, plate)
-    if not created then return Admin.respond(source, false, createErr or Kora.lang('error.vehicle_save_failed')) end
+    if not created then
+        return Admin.respond(source, false, createErr or Kora.lang('error.vehicle_save_failed'))
+    end
 
     -- Keys are a convenience here: the vehicle is already saved, so a failed
     -- grant must not turn a successful ownership change into an error.

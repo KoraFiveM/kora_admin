@@ -2,7 +2,6 @@
 -- goto/bring/tpcoords/tpm/tpback all funnel through via the same
 -- kora_admin:client:teleportTo event; only WHO gets told and WHERE differs,
 -- resolved server-side in server/commands/teleport.lua.
---
 -- Matches txAdmin's own teleport algorithm (its
 -- resource/menu/client/cl_main_page.lua's teleportToCoords/handleTpNormally,
 -- and cl_functions.lua's FindZForCoords) -- every teleport (not just a
@@ -64,12 +63,16 @@ local function findGroundZ(x, y)
 
     while found and z > 0 do
         local ok, groundZ = GetGroundZFor_3dCoord(x, y, z - 1.0, false)
-        if ok then z = groundZ end
+        if ok then
+            z = groundZ
+        end
         found = ok
         Wait(0)
     end
 
-    if z == 1500.0 then return nil end
+    if z == 1500.0 then
+        return nil
+    end
     return z
 end
 
@@ -80,7 +83,9 @@ function Admin.teleportTo(coords, groundSnap)
     lastPosition = GetEntityCoords(ped)
 
     DoScreenFadeOut(Config.teleport.fadeTime)
-    while not IsScreenFadedOut() do Wait(0) end
+    while not IsScreenFadedOut() do
+        Wait(0)
+    end
 
     freezeForTeleport(ped, true)
     -- Always launch at a fixed safe altitude first: coords.z can't be trusted
@@ -93,19 +98,29 @@ function Admin.teleportTo(coords, groundSnap)
         local found
         for attempt = 1, Config.teleport.groundZAttempts do
             found = findGroundZ(coords.x, coords.y)
-            if found then break end
-            if attempt < Config.teleport.groundZAttempts then Wait(Config.teleport.groundZRetryDelay) end
+            if found then
+                break
+            end
+            if attempt < Config.teleport.groundZAttempts then
+                Wait(Config.teleport.groundZRetryDelay)
+            end
         end
         -- No ground found (open water, world edge): stay at the safe high-altitude landing.
-        if found then z = found end
+        if found then
+            z = found
+        end
     end
 
     ped = PlayerPedId() -- re-fetch: SetPedCoordsKeepVehicle above may have swapped which entity is "the vehicle"
     SetPedCoordsKeepVehicle(ped, coords.x, coords.y, z)
 
     local vehicle = GetVehiclePedIsIn(ped, false)
-    if vehicle > 0 then SetVehicleOnGroundProperly(vehicle) end
-    if coords.heading ~= nil then SetEntityHeading(vehicle > 0 and vehicle or ped, coords.heading) end
+    if vehicle > 0 then
+        SetVehicleOnGroundProperly(vehicle)
+    end
+    if coords.heading ~= nil then
+        SetEntityHeading(vehicle > 0 and vehicle or ped, coords.heading)
+    end
     freezeForTeleport(ped, false)
 
     SetGameplayCamRelativeHeading(0.0)
@@ -116,10 +131,14 @@ end
 ---@return table|nil coords
 ---@return string|nil err
 local function getWaypointCoords()
-    if not IsWaypointActive() then return nil, Kora.lang('error.no_waypoint') end
+    if not IsWaypointActive() then
+        return nil, Kora.lang('error.no_waypoint')
+    end
 
     local waypoint = GetFirstBlipInfoId(GetWaypointBlipEnumId())
-    if not DoesBlipExist(waypoint) then return nil, Kora.lang('error.no_waypoint') end
+    if not DoesBlipExist(waypoint) then
+        return nil, Kora.lang('error.no_waypoint')
+    end
 
     local coords = GetBlipInfoIdCoord(waypoint)
     return { x = coords.x, y = coords.y, z = coords.z }
@@ -140,7 +159,11 @@ end)
 
 RegisterNetEvent('kora_admin:client:tpback', function()
     if not lastPosition then
-        Kora.bridge.sendNotify({ title = Kora.lang('title.error'), message = Kora.lang('error.no_previous_position'), type = 'error' })
+        Kora.bridge.sendNotify({
+            title = Kora.lang('title.error'),
+            message = Kora.lang('error.no_previous_position'),
+            type = 'error',
+        })
         return
     end
     Admin.teleportTo({ x = lastPosition.x, y = lastPosition.y, z = lastPosition.z })

@@ -15,7 +15,8 @@ CreateThread(function()
     for _, report in ipairs(reports or {}) do
         for _, warning in ipairs(report.warnings or {}) do
             Kora.logging.warn('schema.table_warning', 'Schema reported a table warning', {
-                table = tostring(report.table), warning = tostring(warning),
+                table = tostring(report.table),
+                warning = tostring(warning),
             })
         end
     end

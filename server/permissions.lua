@@ -23,11 +23,18 @@ function Admin.levels()
     local levels = {}
     local ranks = {}
     for role, definition in pairs(Config.permissions.roles) do
-        assert(type(role) == 'string' and role:match('^[%w_-]+$'), 'Permission role names must be alphanumeric, _ or -.')
-        assert(type(definition) == 'table' and type(definition.rank) == 'number',
-            ('Permission role %q needs a numeric rank.'):format(role))
-        assert(not ranks[definition.rank], ('Permission role rank %s is used by both %q and %q.'):format(
-            definition.rank, role, ranks[definition.rank]))
+        assert(
+            type(role) == 'string' and role:match('^[%w_-]+$'),
+            'Permission role names must be alphanumeric, _ or -.'
+        )
+        assert(
+            type(definition) == 'table' and type(definition.rank) == 'number',
+            ('Permission role %q needs a numeric rank.'):format(role)
+        )
+        assert(
+            not ranks[definition.rank],
+            ('Permission role rank %s is used by both %q and %q.'):format(definition.rank, role, ranks[definition.rank])
+        )
         ranks[definition.rank] = role
         levels[#levels + 1] = role
     end
@@ -50,8 +57,10 @@ function Admin.aceLevels()
         if aliases ~= nil then
             assert(type(aliases) == 'table', ('Permission role %q aliases must be an array.'):format(role))
             for _, alias in ipairs(aliases) do
-                assert(type(alias) == 'string' and alias:match('^[%w_-]+$'),
-                    ('Permission alias for %q must be alphanumeric, _ or -.'):format(role))
+                assert(
+                    type(alias) == 'string' and alias:match('^[%w_-]+$'),
+                    ('Permission alias for %q must be alphanumeric, _ or -.'):format(role)
+                )
                 assert(not canonical[alias], ('Permission role or alias %q is declared more than once.'):format(alias))
                 candidates[#candidates + 1] = { id = alias, role = role, rank = roleDefinition(role).rank }
                 canonical[alias] = role
@@ -59,19 +68,27 @@ function Admin.aceLevels()
         end
     end
     table.sort(candidates, function(a, b)
-        if a.rank ~= b.rank then return a.rank > b.rank end
+        if a.rank ~= b.rank then
+            return a.rank > b.rank
+        end
         -- Prefer the real role over an alias at the same rank so getLevel
         -- reports the current name when both ACEs are present.
         if a.role == b.role then
-            if a.id == a.role then return b.id ~= b.role end
-            if b.id == b.role then return false end
+            if a.id == a.role then
+                return b.id ~= b.role
+            end
+            if b.id == b.role then
+                return false
+            end
             return a.id < b.id
         end
         return a.id < b.id
     end)
 
     local levels = {}
-    for index, candidate in ipairs(candidates) do levels[index] = candidate.id end
+    for index, candidate in ipairs(candidates) do
+        levels[index] = candidate.id
+    end
     return levels, canonical
 end
 
@@ -102,16 +119,22 @@ end
 
 local function syncIdentifier(key)
     for _, src in ipairs(exports.kora_core:getPlayers()) do
-        if primaryKey(src) == key then Admin.syncLevel(src) end
+        if primaryKey(src) == key then
+            Admin.syncLevel(src)
+        end
     end
 end
 
 local function temporaryLevel(src)
     local key = primaryKey(src)
-    if not key then return nil end
+    if not key then
+        return nil
+    end
 
     local grants = Admin.temporaryGrants[key]
-    if not grants then return nil end
+    if not grants then
+        return nil
+    end
 
     local now, highest = os.time(), nil
     for role, expiresAt in pairs(grants) do
@@ -121,7 +144,9 @@ local function temporaryLevel(src)
             highest = role
         end
     end
-    if next(grants) == nil then Admin.temporaryGrants[key] = nil end
+    if next(grants) == nil then
+        Admin.temporaryGrants[key] = nil
+    end
     return highest
 end
 
@@ -129,21 +154,27 @@ end
 ---@return string
 function Admin.getLevel(src)
     local context = Admin.commandContext and Admin.commandContext(src)
-    if context then return context.level end
+    if context then
+        return context.level
+    end
     local aceLevels, canonical = Admin.aceLevels()
     if Config.permissions.mode == 'discord' then
         for _, level in ipairs(aceLevels) do
             local roles = Config.permissions.discordRoles[level]
             if roles and #roles > 0 then
                 local ok, allowed = pcall(Kora.discord.hasAnyRole, src, roles)
-                if ok and allowed == true then return canonical[level] end
+                if ok and allowed == true then
+                    return canonical[level]
+                end
             end
         end
         return 'user'
     end
     local held = canonical[Kora.permissions.getLevel(src, aceLevels, permissionOptions())] or 'user'
     local temporary = temporaryLevel(src)
-    if temporary and Admin.roleRank(temporary) > Admin.roleRank(held) then return temporary end
+    if temporary and Admin.roleRank(temporary) > Admin.roleRank(held) then
+        return temporary
+    end
     return held
 end
 
@@ -151,8 +182,12 @@ end
 -- compatible mode retains kora_lib's existing standalone ACE authorization.
 exports('canEditConfig', function(src)
     local allowed = Admin.checkLevel(src, Config.configEditor.level)
-    if Config.permissions.mode == 'discord' then return allowed end
-    if allowed then return true end
+    if Config.permissions.mode == 'discord' then
+        return allowed
+    end
+    if allowed then
+        return true
+    end
 end)
 
 ---@param src integer
@@ -180,17 +215,22 @@ function Admin.menuAccessDeniedMessage(src, required)
             effectiveRoles[#effectiveRoles + 1] = role
         end
     end
-    table.sort(effectiveRoles, function(a, b) return Admin.roleRank(a) < Admin.roleRank(b) end)
+    table.sort(effectiveRoles, function(a, b)
+        return Admin.roleRank(a) < Admin.roleRank(b)
+    end)
 
     local labels = {}
-    for index, role in ipairs(effectiveRoles) do labels[index] = Admin.roleLabel(role) end
+    for index, role in ipairs(effectiveRoles) do
+        labels[index] = Admin.roleLabel(role)
+    end
 
-    return ('Admin menu unavailable: requires %s (rank %d). Your highest role is %s (rank %d); effective roles: %s.')
-        :format(
-            Admin.roleLabel(requiredRole), Admin.roleRank(requiredRole) or 0,
-            Admin.roleLabel(heldRole), heldRank,
-            #labels > 0 and table.concat(labels, ', ') or 'none'
-        )
+    return ('Admin menu unavailable: requires %s (rank %d). Your highest role is %s (rank %d); effective roles: %s.'):format(
+        Admin.roleLabel(requiredRole),
+        Admin.roleRank(requiredRole) or 0,
+        Admin.roleLabel(heldRole),
+        heldRank,
+        #labels > 0 and table.concat(labels, ', ') or 'none'
+    )
 end
 
 ---@param src integer
@@ -218,13 +258,19 @@ function Admin.grantTemporaryAccess(src, role, minutes)
     if not Admin.isRole(role) or role == 'user' or roleDefinition(role).grantable == false then
         return nil, Kora.lang('error.invalid_or_non_grantable_role')
     end
-    if type(minutes) ~= 'number' or minutes ~= math.floor(minutes)
-        or minutes < settings.minMinutes or minutes > settings.maxMinutes then
+    if
+        type(minutes) ~= 'number'
+        or minutes ~= math.floor(minutes)
+        or minutes < settings.minMinutes
+        or minutes > settings.maxMinutes
+    then
         return nil, ('duration must be %d-%d minutes'):format(settings.minMinutes, settings.maxMinutes)
     end
 
     local key = primaryKey(src)
-    if not key then return nil, Kora.lang('error.could_not_resolve_target_identifier_2') end
+    if not key then
+        return nil, Kora.lang('error.could_not_resolve_target_identifier_2')
+    end
     local expiresAt = os.time() + minutes * 60
     local grants = Admin.temporaryGrants[key] or {}
     Admin.temporaryGrants[key] = grants
@@ -234,7 +280,9 @@ function Admin.grantTemporaryAccess(src, role, minutes)
         local current = Admin.temporaryGrants[key]
         if current and current[role] == expiresAt and os.time() >= expiresAt then
             current[role] = nil
-            if next(current) == nil then Admin.temporaryGrants[key] = nil end
+            if next(current) == nil then
+                Admin.temporaryGrants[key] = nil
+            end
             syncIdentifier(key)
         end
     end)
@@ -247,9 +295,13 @@ end
 function Admin.revokeTemporaryAccess(src, role)
     local key = primaryKey(src)
     local grants = key and Admin.temporaryGrants[key]
-    if not grants or not grants[role] then return false end
+    if not grants or not grants[role] then
+        return false
+    end
     grants[role] = nil
-    if next(grants) == nil then Admin.temporaryGrants[key] = nil end
+    if next(grants) == nil then
+        Admin.temporaryGrants[key] = nil
+    end
     return true
 end
 
@@ -284,7 +336,9 @@ exports('grantPlaygroundTemporaryAccess', function(targetSrc, role, minutes)
     end
 
     local expiresAt, err = Admin.grantTemporaryAccess(targetSrc, role, minutes)
-    if expiresAt then Admin.syncLevel(targetSrc) end
+    if expiresAt then
+        Admin.syncLevel(targetSrc)
+    end
     return expiresAt, err
 end)
 
@@ -310,7 +364,9 @@ end)
 -- Console-only so this diagnostic remains available when the permission
 -- configuration itself is what prevents an administrator from using commands.
 RegisterCommand('kora_admin_whyperms', function(source, args)
-    if source ~= 0 then return end
+    if source ~= 0 then
+        return
+    end
 
     local target = tonumber(args[1])
     if not target then
@@ -333,12 +389,20 @@ RegisterCommand('kora_admin_whyperms', function(source, args)
     local resolved = canonical[matchedLevel] or 'user'
     print('  ace checks (object -> raw value returned by IsPlayerAceAllowed):')
     for _, check in ipairs(checks) do
-        print(('    %-24s -> %s (%s)%s')
-            :format(check.object, check.raw, check.type, check.allowed and '  <= GRANTS ' .. check.level or ''))
+        print(
+            ('    %-24s -> %s (%s)%s'):format(
+                check.object,
+                check.raw,
+                check.type,
+                check.allowed and '  <= GRANTS ' .. check.level or ''
+            )
+        )
     end
 
     print(('  resolved level: %s'):format(resolved))
     if resolved == 'user' then
-        print('^3  no ACE matched. The grant must reach this player as: add_ace <a principal above> kora_core.<level> allow^7')
+        print(
+            '^3  no ACE matched. The grant must reach this player as: add_ace <a principal above> kora_core.<level> allow^7'
+        )
     end
 end, true)
