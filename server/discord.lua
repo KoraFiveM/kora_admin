@@ -16,6 +16,7 @@ local PLAYER_COMMANDS = {
     dv = true,
     fix = true,
     ownveh = true,
+    vehkeys = true,
     ['goto'] = true,
     bring = true,
     tpm = true,

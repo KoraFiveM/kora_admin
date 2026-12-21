@@ -850,6 +850,16 @@ local SECTIONS = {
                 run = withFields('fix'),
             },
             {
+                id = 'vehkeys',
+                label = Kora.lang('ui.menu_get_keys_current_vehicle'),
+                level = 'admin',
+                icon = 'key',
+                visible = function()
+                    return Kora.cache.vehicle() ~= false
+                end,
+                run = withFields('vehkeys'),
+            },
+            {
                 id = 'ownveh',
                 label = Kora.lang('ui.menu_own_current_vehicle'),
                 level = 'admin',

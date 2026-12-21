@@ -262,7 +262,7 @@ Kora = {
         serverId = function() return 7 end,
         vehicle = function() return false end,
     },
-    callback = { trigger = function() return {} end },
+    callback = { trigger = function() return {} end, register = function() end },
     shared = {
         all = function() return {} end,
         get = function() return nil end,

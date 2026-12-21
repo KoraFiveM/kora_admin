@@ -232,6 +232,24 @@ test('model lookup supports addon vehicles and rejects unknown models', function
     equal(responses[#responses].ok, false, 'unknown entity models fail')
 end)
 
+test('vehkeys grants keys to the vehicle the target, else the admin, is in', function()
+    equal(commands.vehkeys.options.permission, 'admin', '/vehkeys permission')
+    equal(commands.vehkeys.required, false, '/vehkeys id is optional')
+    local before = #grantedKeys
+    commands.vehkeys.handler(7, { '12' })
+    equal(#grantedKeys, before + 1, 'keys are granted once')
+    equal(grantedKeys[#grantedKeys].target, 12, 'the target receives the keys')
+    equal(grantedKeys[#grantedKeys].override, true, 'admin grants use the privileged override')
+    equal(responses[#responses].ok, true, 'grant reports success')
+    equal(responses[#responses].message, 'Gave Target the keys to ADMIN 1', 'success message names player and plate')
+
+    currentVehicle = 0
+    commands.vehkeys.handler(7, {})
+    currentVehicle = 201
+    equal(#grantedKeys, before + 1, 'no vehicle means no grant')
+    equal(responses[#responses].ok, false, 'no vehicle reports failure')
+end)
+
 test('a streamed addon model the server cannot see is accepted when the client has it', function()
     local before = #createdVehicles
     commands.givevehicle.handler(7, { '12', 'streamed_car', 'STRM1' })
