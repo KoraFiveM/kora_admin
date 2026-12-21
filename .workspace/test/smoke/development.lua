@@ -149,7 +149,7 @@ Kora = { lang = testLang,
         serverId = function() return 7 end,
         vehicle = function() return false end,
     },
-    callback = { trigger = function() return {} end },
+    callback = { trigger = function() return {} end, register = function() end },
     raycast = {
         fromCamera = function() return true, { x = 3.0, y = 4.0, z = 0.0 }, 99 end,
         startFromCamera = function() return 1 end,

@@ -344,6 +344,40 @@ end, OPTS_MOD)
 -- entity stays where it is; only the persistent kora_core record is created, the
 -- same way /givevehicle does it, so the plate and model come from the live
 -- vehicle instead of being typed in.
+-- /vehkeys [id]: keys for a vehicle kora_admin did not spawn (txAdmin, another
+-- script). The vehicle is the one the target sits in, else the one the admin
+-- sits in. Same privileged override as /car, so it works where ordinary
+-- temporary keys are disabled. (/givekeys stays kora_vehiclekeys'.)
+Admin.addCommand(
+    'vehkeys',
+    'Give a player (default: you) the keys to the vehicle they or you are in',
+    { { name = 'id' } },
+    false,
+    function(source, args)
+        local targetSrc, data, err = Admin.resolveTarget(source, args[1])
+        if not targetSrc then
+            return Admin.respond(source, false, err)
+        end
+
+        local vehicle = GetVehiclePedIsIn(GetPlayerPed(targetSrc))
+        if (not vehicle or vehicle == 0) and type(source) == 'number' and source > 0 then
+            vehicle = GetVehiclePedIsIn(GetPlayerPed(source))
+        end
+        if not vehicle or vehicle == 0 or not DoesEntityExist(vehicle) then
+            return Admin.respond(source, false, Kora.lang('error.no_vehicle_for_keys'))
+        end
+
+        if not giveVehicleKeys(targetSrc, vehicle) then
+            return Admin.respond(source, false, Kora.lang('error.could_not_grant_vehicle_keys'))
+        end
+
+        local plate = (GetVehicleNumberPlateText(vehicle) or ''):match('^%s*(.-)%s*$')
+        Admin.log(source, 'vehkeys', data, { plate = plate })
+        Admin.respond(source, true, Kora.lang('success.keys_granted_s_s', data.name, plate))
+    end,
+    OPTS_ADMIN
+)
+
 Admin.addCommand('ownveh', 'Add the vehicle you are in to your personal garage', nil, false, function(source)
     local _, data, targetErr = Admin.resolveTarget(source)
     if not data then

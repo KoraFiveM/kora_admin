@@ -693,7 +693,7 @@ Vehicle row created for the target’s citizen id.
 
 ### `/givekeys <id>`
 
-Not a kora_admin command. `/givekeys` belongs to kora_vehiclekeys (a player hands over keys they hold); kora_admin deliberately does not register a command with that name (`server/commands/vehicle.lua:3-4`). Use `/car`, `/veh` or `/givevehicle`, which grant keys automatically through `exports.kora_vehiclekeys:giveKeys`.
+Not a kora_admin command. `/givekeys` belongs to kora_vehiclekeys (a player hands over keys they hold); kora_admin deliberately does not register a command with that name (`server/commands/vehicle.lua:3-4`). Use `/car`, `/veh` or `/givevehicle`, which grant keys automatically through `exports.kora_vehiclekeys:giveKeys`, or `/vehkeys` for a vehicle spawned some other way.
 
 | Field | Details |
 | --- | --- |
@@ -771,6 +771,26 @@ Adds the vehicle you are currently in to your own personal garage. The model and
 **Result**
 
 Fails with "you are not in a vehicle" outside one, with "unknown vehicle model" when the model cannot be identified, and with "A vehicle with this plate is already registered" when kora_core already has a vehicle with that plate (including one you already own). The plate is trimmed and upper-cased; it may contain letters, digits and spaces. On success the action is audited with the model and plate.
+
+### `/vehkeys [id]`
+
+Gives a player the keys to a vehicle that kora_admin did not spawn, for example one from txAdmin's spawner or another script. The vehicle is the one the player is sitting in; if they are on foot, the one you are sitting in. The grant uses kora_vehiclekeys' privileged override, as `/car` does, so it works where ordinary temporary keys are disabled.
+
+| Field | Details |
+| --- | --- |
+| Context | In-game or console · server command (also the Get keys for this vehicle button in the Vehicles section of My Tools) |
+| Arguments | id - optional; defaults to you. |
+| Access | admin gate. |
+
+**Example**
+
+```text
+/vehkeys 3
+```
+
+**Result**
+
+Fails with "neither the player nor you is in a vehicle" when there is no vehicle to use, and with "could not grant vehicle keys" when kora_vehiclekeys refuses. On success the action is audited with the plate.
 
 ### `/entity <model>`
 
@@ -1650,6 +1670,7 @@ These fail with "kora_clothing is not running" when kora_clothing is not started
 | `/veh` | `<id> <model>` | admin | Same for another player; notifies them when `Config.vehicle.notifyTarget` is on. | `veh` |
 | `/givevehicle` | `<id> <model> <plate>` | admin | Adds a persistent personal vehicle to the online player's garage through kora_core `createVehicle`. Plates are 1-15 letters or digits (upper-cased). | `givevehicle` |
 | `/ownveh` | - | admin | Saves the vehicle you are in as a persistent personal vehicle of your own character through kora_core `createVehicle`, using its live model and plate, and grants you its keys. Refused when the plate already exists. | `ownveh` |
+| `/vehkeys` | `[id]` | admin | Gives the player (default: you) the keys to the vehicle they are in, or else the one you are in, with the privileged override. For vehicles spawned by txAdmin or another script. | `vehkeys` |
 | `/dv` | `[radius]` | admin | Deletes the vehicle you are in; on foot, the nearest vehicle within `Config.dv.nearestRadius`; with a radius, every vehicle in range (capped at `Config.dv.maxRadius`). Vehicles with another player inside are skipped. With `nearestRadius = 0` only your current vehicle is deleted. | `dv` |
 | `/fix` | - | mod | Repairs the vehicle you are in (body, engine, deformation). | `fix` |
 
