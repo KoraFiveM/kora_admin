@@ -15,16 +15,18 @@ AddEventHandler('playerConnecting', function(_name, _setKickReason, deferrals)
     -- IP is still worth catching even if occasionally missed here.
     local ban = Kora.sql.single(
         'SELECT `id`, `reason`, `expire` FROM `bans` '
-        .. 'WHERE (`license` = ? OR `discord` = ? OR `ip` = ?) AND (`expire` IS NULL OR `expire` > ?) '
-        .. 'ORDER BY `id` DESC LIMIT 1',
+            .. 'WHERE (`license` = ? OR `discord` = ? OR `ip` = ?) AND (`expire` IS NULL OR `expire` > ?) '
+            .. 'ORDER BY `id` DESC LIMIT 1',
         { ids.license, ids.discord, ids.ip, os.time() }
     )
 
     if ban then
-        deferrals.done(('You are banned.\nReason: %s\nExpires: %s'):format(
-            ban.reason or 'No reason given',
-            ban.expire and os.date('%Y-%m-%d %H:%M', ban.expire) or 'Never'
-        ))
+        deferrals.done(
+            ('You are banned.\nReason: %s\nExpires: %s'):format(
+                ban.reason or 'No reason given',
+                ban.expire and os.date('%Y-%m-%d %H:%M', ban.expire) or 'Never'
+            )
+        )
         return
     end
 

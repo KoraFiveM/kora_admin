@@ -20,12 +20,20 @@ Admin.states = Admin.states or {
 ---@return boolean|nil state
 ---@return string|nil err
 function Admin.resolveToggle(value, current)
-    if value == nil or value == '' then return not current end
-    if type(value) ~= 'string' then return nil, Kora.lang('error.state_must_be_on_or_off') end
+    if value == nil or value == '' then
+        return not current
+    end
+    if type(value) ~= 'string' then
+        return nil, Kora.lang('error.state_must_be_on_or_off')
+    end
 
     local normalized = value:lower()
-    if normalized == 'true' or normalized == 'on' or normalized == '1' then return true end
-    if normalized == 'false' or normalized == 'off' or normalized == '0' then return false end
+    if normalized == 'true' or normalized == 'on' or normalized == '1' then
+        return true
+    end
+    if normalized == 'false' or normalized == 'off' or normalized == '0' then
+        return false
+    end
     return nil, Kora.lang('error.state_must_be_on_or_off_2')
 end
 
@@ -43,10 +51,18 @@ end
 ---@return number|nil
 function Admin.finiteNumber(value, minimum, maximum, integer)
     local number = tonumber(value)
-    if not number or number ~= number or number == math.huge or number == -math.huge then return nil end
-    if minimum and number < minimum then return nil end
-    if maximum and number > maximum then return nil end
-    if integer and number ~= math.floor(number) then return nil end
+    if not number or number ~= number or number == math.huge or number == -math.huge then
+        return nil
+    end
+    if minimum and number < minimum then
+        return nil
+    end
+    if maximum and number > maximum then
+        return nil
+    end
+    if integer and number ~= math.floor(number) then
+        return nil
+    end
     return number
 end
 
@@ -56,15 +72,27 @@ end
 ---@param target integer
 ---@return boolean cleared
 function Admin.fullReviveAmbulance(target)
-    if GetResourceState('kora_ambulance') ~= 'started' then return false end
-    local ok, err = pcall(function() return exports.kora_ambulance:fullRevive(target) end)
-    if not ok then Kora.logging.error('admin.ambulance_revive_failed', 'kora_ambulance fullRevive failed', { targetId = tonumber(target), error = tostring(err) }) end
+    if GetResourceState('kora_ambulance') ~= 'started' then
+        return false
+    end
+    local ok, err = pcall(function()
+        return exports.kora_ambulance:fullRevive(target)
+    end)
+    if not ok then
+        Kora.logging.error(
+            'admin.ambulance_revive_failed',
+            'kora_ambulance fullRevive failed',
+            { targetId = tonumber(target), error = tostring(err) }
+        )
+    end
     return ok
 end
 
 AddEventHandler('playerDropped', function()
     local src = source
-    for _, states in pairs(Admin.states) do states[src] = nil end
+    for _, states in pairs(Admin.states) do
+        states[src] = nil
+    end
 end)
 
 -- Read-only self-info plumbing for the NUI's cosmetic menu filtering (see
@@ -77,7 +105,8 @@ RegisterNetEvent('kora_admin:server:requestLevel', function()
 end)
 
 AddEventHandler('kora_core:server:txAdminPermissionChanged', function(src)
-    if GetInvokingResource() ~= 'kora_core' or GetResourceState('kora_core') ~= 'started'
-        or not GetPlayerName(src) then return end
+    if GetInvokingResource() ~= 'kora_core' or GetResourceState('kora_core') ~= 'started' or not GetPlayerName(src) then
+        return
+    end
     Admin.syncLevel(src)
 end)

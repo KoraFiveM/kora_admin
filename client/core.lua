@@ -30,7 +30,9 @@ end
 ---kora_core is starting or restarting.
 ---@return boolean
 function Admin.isDevMode()
-    local ok, enabled = pcall(function() return exports.kora_core:isDevMode() end)
+    local ok, enabled = pcall(function()
+        return exports.kora_core:isDevMode()
+    end)
     return ok and enabled == true
 end
 
@@ -68,9 +70,14 @@ CreateThread(function()
     for _ = 1, 15 do
         TriggerServerEvent('kora_admin:server:requestLevel')
         Wait(2000)
-        if levelAnswered then return end
+        if levelAnswered then
+            return
+        end
     end
-    Kora.logging.error('core.permission_level_timeout', 'The server never answered the permission-level request; menu items stay filtered to "user" (commands still re-check server-side)')
+    Kora.logging.error(
+        'core.permission_level_timeout',
+        'The server never answered the permission-level request; menu items stay filtered to "user" (commands still re-check server-side)'
+    )
 end)
 
 -- Re-request on the client's own player-loaded signal, so a (re)connect

@@ -15,14 +15,18 @@
 function Admin.resolveTarget(actorSrc, arg)
     if arg == nil or arg == '' or arg:lower() == 'me' then
         local data = exports.kora_core:getPlayer(actorSrc)
-        if not data then return nil, nil, 'you are not logged in' end
+        if not data then
+            return nil, nil, 'you are not logged in'
+        end
         return actorSrc, data
     end
 
     local id = tonumber(arg)
     if id then
         local data = exports.kora_core:getPlayer(id)
-        if not data then return nil, nil, 'that player is not online' end
+        if not data then
+            return nil, nil, 'that player is not online'
+        end
         return id, data
     end
 
@@ -35,10 +39,14 @@ function Admin.resolveTarget(actorSrc, arg)
         end
     end
 
-    if #matches == 0 then return nil, nil, 'no matching player found' end
+    if #matches == 0 then
+        return nil, nil, 'no matching player found'
+    end
     if #matches > 1 then
         local names = {}
-        for i, src in ipairs(matches) do names[i] = ('%s (%d)'):format(GetPlayerName(src), src) end
+        for i, src in ipairs(matches) do
+            names[i] = ('%s (%d)'):format(GetPlayerName(src), src)
+        end
         return nil, nil, ('ambiguous, matches: %s'):format(table.concat(names, ', '))
     end
 
@@ -56,7 +64,9 @@ end
 ---@return table|nil identifiers  -- {license, discord?, ip?}, best-known
 ---@return string|nil err
 function Admin.resolveOfflineTarget(arg)
-    if not arg or arg == '' then return nil, nil, nil, 'target required' end
+    if not arg or arg == '' then
+        return nil, nil, nil, 'target required'
+    end
 
     local id = tonumber(arg)
     if id then
@@ -75,15 +85,25 @@ function Admin.resolveOfflineTarget(arg)
         'SELECT `citizenid`, `license`, `name` FROM `players` WHERE `deleted_at` IS NULL AND `name` LIKE ? ORDER BY `last_updated` DESC LIMIT 1',
         { '%' .. arg .. '%' }
     )
-    if not row then return nil, nil, nil, 'no matching player found (online, citizenid, or name)' end
+    if not row then
+        return nil, nil, nil, 'no matching player found (online, citizenid, or name)'
+    end
 
     local identifiers = { license = row.license }
     local discordRow = Kora.sql.single(
-        'SELECT `value` FROM `player_identifiers` WHERE `citizenid` = ? AND `kind` = ? LIMIT 1', { row.citizenid, 'discord' })
-    if discordRow then identifiers.discord = discordRow.value end
+        'SELECT `value` FROM `player_identifiers` WHERE `citizenid` = ? AND `kind` = ? LIMIT 1',
+        { row.citizenid, 'discord' }
+    )
+    if discordRow then
+        identifiers.discord = discordRow.value
+    end
     local ipRow = Kora.sql.single(
-        'SELECT `value` FROM `player_identifiers` WHERE `citizenid` = ? AND `kind` = ? LIMIT 1', { row.citizenid, 'ip' })
-    if ipRow then identifiers.ip = ipRow.value end
+        'SELECT `value` FROM `player_identifiers` WHERE `citizenid` = ? AND `kind` = ? LIMIT 1',
+        { row.citizenid, 'ip' }
+    )
+    if ipRow then
+        identifiers.ip = ipRow.value
+    end
 
     return row.citizenid, row.name, identifiers
 end

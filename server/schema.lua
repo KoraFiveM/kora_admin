@@ -37,7 +37,12 @@ KoraAdminSchema = {
             { name = 'claimed_by_name', type = 'varchar(100)', null = true, default = Kora.sql.NULL },
             { name = 'resolution', type = 'text', null = true, default = Kora.sql.NULL },
             { name = 'created_at', type = 'timestamp', default = { raw = 'CURRENT_TIMESTAMP' } },
-            { name = 'updated_at', type = 'timestamp', default = { raw = 'CURRENT_TIMESTAMP' }, on_update = 'CURRENT_TIMESTAMP' },
+            {
+                name = 'updated_at',
+                type = 'timestamp',
+                default = { raw = 'CURRENT_TIMESTAMP' },
+                on_update = 'CURRENT_TIMESTAMP',
+            },
             { name = 'closed_at', type = 'timestamp', null = true, default = Kora.sql.NULL },
         },
         primary = { 'id' },
@@ -64,8 +69,13 @@ KoraAdminSchema = {
             { name = 'idx_admin_report_messages_report', columns = { 'report_id', 'created_at' } },
         },
         foreign = {
-            { name = 'fk_admin_report_messages_report', columns = { 'report_id' }, ref_table = 'admin_reports',
-              ref_columns = { 'id' }, on_delete = 'CASCADE' },
+            {
+                name = 'fk_admin_report_messages_report',
+                columns = { 'report_id' },
+                ref_table = 'admin_reports',
+                ref_columns = { 'id' },
+                on_delete = 'CASCADE',
+            },
         },
     },
     -- Read markers for the report chat's unread counts: the newest message id each reader
@@ -81,12 +91,22 @@ KoraAdminSchema = {
             { name = 'reader_license', type = 'varchar(60)' },
             { name = 'last_message_id', type = 'int', unsigned = true, default = 0 },
             { name = 'delivered_message_id', type = 'int', unsigned = true, null = true, default = Kora.sql.NULL },
-            { name = 'updated_at', type = 'timestamp', default = { raw = 'CURRENT_TIMESTAMP' }, on_update = 'CURRENT_TIMESTAMP' },
+            {
+                name = 'updated_at',
+                type = 'timestamp',
+                default = { raw = 'CURRENT_TIMESTAMP' },
+                on_update = 'CURRENT_TIMESTAMP',
+            },
         },
         primary = { 'report_id', 'reader_license' },
         foreign = {
-            { name = 'fk_admin_report_reads_report', columns = { 'report_id' }, ref_table = 'admin_reports',
-              ref_columns = { 'id' }, on_delete = 'CASCADE' },
+            {
+                name = 'fk_admin_report_reads_report',
+                columns = { 'report_id' },
+                ref_table = 'admin_reports',
+                ref_columns = { 'id' },
+                on_delete = 'CASCADE',
+            },
         },
     },
 }
