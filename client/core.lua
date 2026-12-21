@@ -85,3 +85,13 @@ end)
 RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     TriggerServerEvent('kora_admin:server:requestLevel')
 end)
+
+-- /car, /veh and /givevehicle ask here when the server does not know a model:
+-- streamed addon vehicles are only visible to the game client. Answers a yes/no
+-- about this client's own game files; the command re-checks permission server-side.
+Kora.callback.register('kora_admin:isVehicleModel', function(hash)
+    if type(hash) ~= 'number' then
+        return false
+    end
+    return IsModelInCdimage(hash) and IsModelAVehicle(hash) or false
+end)
