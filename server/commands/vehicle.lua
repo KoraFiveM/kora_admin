@@ -8,7 +8,37 @@
 local OPTS_ADMIN = { permission = 'admin', checkPermission = Admin.checkLevel, resource = 'kora_admin' }
 local OPTS_MOD = { permission = 'mod', checkPermission = Admin.checkLevel, resource = 'kora_admin' }
 
-local function validModel(model)
+-- How long to wait for a client to say whether it has a model streamed.
+local CLIENT_MODEL_CHECK_TIMEOUT = 5000
+
+---Does `src`'s game know `hash` as a vehicle model? The server cannot see
+---streamed addon models; the client can (IsModelInCdimage / IsModelAVehicle).
+---Only consulted after the shared catalogue and Kora.lookup did not know the
+---model, and only for a real player (never the console).
+---@param src integer
+---@param hash integer
+---@return boolean
+local function clientKnowsVehicleModel(src, hash)
+    if type(src) ~= 'number' or src <= 0 or not GetPlayerName(src) then
+        return false
+    end
+    local done, known = false, false
+    CreateThread(function()
+        local ok, result = pcall(Kora.callback.trigger, src, 'kora_admin:isVehicleModel', hash)
+        known = ok and result == true
+        done = true
+    end)
+    local waited = 0
+    while not done and waited < CLIENT_MODEL_CHECK_TIMEOUT do
+        Wait(50)
+        waited = waited + 50
+    end
+    return done and known
+end
+
+---@param model any
+---@param askSrc integer|nil player whose client may confirm a streamed addon model
+local function validModel(model, askSrc)
     if type(model) ~= 'string' or not model:match('^[%w_]+$') then
         return nil
     end
@@ -19,10 +49,22 @@ local function validModel(model)
         return model
     end
     local hash = joaat(model)
-    if hash == 0 or hash == -1 or not Kora.lookup.model(hash, 'vehicle') then
+    if hash == 0 or hash == -1 then
         return nil
     end
-    return model
+    if Kora.lookup.model(hash, 'vehicle') or clientKnowsVehicleModel(askSrc, hash) then
+        return model
+    end
+    return nil
+end
+
+-- The admin's client answers for /car and /veh; the target's when run from
+-- the console (source 0).
+local function modelAsker(source, targetSrc)
+    if type(source) == 'number' and source > 0 then
+        return source
+    end
+    return targetSrc
 end
 
 local function validPlate(plate)
@@ -103,7 +145,7 @@ local function spawnFor(targetSrc, model)
 end
 
 Admin.addCommand('car', 'Spawn a vehicle and get in', { { name = 'model' } }, true, function(source, args)
-    local model = validModel(args[1])
+    local model = validModel(args[1], modelAsker(source, source))
     if not model then
         return Admin.respond(source, false, Kora.lang('error.unknown_vehicle_model'))
     end
@@ -127,7 +169,7 @@ Admin.addCommand(
             return Admin.respond(source, false, err)
         end
 
-        local model = validModel(args[2])
+        local model = validModel(args[2], modelAsker(source, targetSrc))
         if not model then
             return Admin.respond(source, false, Kora.lang('error.unknown_vehicle_model'))
         end
@@ -158,12 +200,12 @@ Admin.addCommand(
     },
     true,
     function(source, args)
-        local _, data, err = Admin.resolveTarget(source, args[1])
+        local targetSrc, data, err = Admin.resolveTarget(source, args[1])
         if not data then
             return Admin.respond(source, false, err)
         end
 
-        local model = validModel(args[2])
+        local model = validModel(args[2], modelAsker(source, targetSrc))
         if not model then
             return Admin.respond(source, false, Kora.lang('error.unknown_vehicle_model'))
         end

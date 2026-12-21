@@ -98,8 +98,28 @@ function GetHashKey() return 123 end
 function joaat(model)
     if model == 'ped_model' then return 456 end
     if model == 'invalid_model' then return 789 end
+    if model == 'streamed_car' then return 790 end
     return 123
 end
+
+-- Streamed addon models only the game client knows (kora_admin:isVehicleModel).
+local clientModels = { [790] = true }
+local modelChecks = {}
+Kora.callback = {
+    trigger = function(target, name, hash)
+        modelChecks[#modelChecks + 1] = { target = target, name = name, hash = hash }
+        return clientModels[hash] == true
+    end,
+}
+-- Key grants go through kora_lib's bridge to kora_vehiclekeys.
+Kora.bridge = {
+    giveKeys = function(target, plate, override)
+        return exports.kora_vehiclekeys.giveKeys(nil, target, plate, override)
+    end,
+    sendNotify = function() end,
+}
+function GetPlayerName(src) return type(src) == 'number' and src > 0 and ('Player' .. src) or nil end
+function CreateThread(fn) fn() end
 IsModelInCdimage, IsModelAVehicle = nil, nil
 function CreateVehicle() return 201 end
 function DoesEntityExist()
@@ -210,6 +230,23 @@ test('model lookup supports addon vehicles and rejects unknown models', function
     equal(responses[#responses].ok, false, 'vehicle models use vehicle commands')
     commands.entity.handler(7, { 'invalid_model' })
     equal(responses[#responses].ok, false, 'unknown entity models fail')
+end)
+
+test('a streamed addon model the server cannot see is accepted when the client has it', function()
+    local before = #createdVehicles
+    commands.givevehicle.handler(7, { '12', 'streamed_car', 'STRM1' })
+    equal(responses[#responses].ok, true, 'a client-confirmed model succeeds')
+    equal(#createdVehicles, before + 1, 'a client-confirmed model is persisted')
+    equal(modelChecks[#modelChecks].target, 7, 'the admin client is asked')
+    equal(modelChecks[#modelChecks].name, 'kora_admin:isVehicleModel', 'the model check callback')
+    equal(modelChecks[#modelChecks].hash, 790, 'the client is asked about the model hash')
+
+    commands.givevehicle.handler(0, { '12', 'streamed_car', 'STRM2' })
+    equal(modelChecks[#modelChecks].target, 12, 'from the console the target client is asked')
+
+    local checks = #modelChecks
+    commands.car.handler(7, { 'adder' })
+    equal(#modelChecks, checks, 'known models never ask the client')
 end)
 
 print(('-- %d passed, %d failed --'):format(passed, failed))

@@ -658,7 +658,7 @@ Spawns a vehicle for another player and grants them the keys.
 | Field | Details |
 | --- | --- |
 | Context | In-game · server command |
-| Arguments | id, model. |
+| Arguments | id, model (checked as for `/car`). |
 | Access | admin gate. |
 
 **Example**
@@ -678,7 +678,7 @@ Adds a persistent, garage-owned vehicle to a player's characters via exports.kor
 | Field | Details |
 | --- | --- |
 | Context | In-game · server command |
-| Arguments | id, model, plate (1-15 letters/digits). |
+| Arguments | id, model (checked as for `/car`), plate (1-15 letters/digits). |
 | Access | admin gate. |
 
 **Example**
@@ -799,7 +799,7 @@ Same as /entity but spawned for another player.
 | Field | Details |
 | --- | --- |
 | Context | In-game · server command |
-| Arguments | id, model. |
+| Arguments | id, model (checked as for `/car`). |
 | Access | admin gate. |
 
 **Example**
